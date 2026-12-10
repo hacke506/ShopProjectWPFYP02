@@ -13,14 +13,14 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 
-namespace ShopProject
+namespace ShopProject.Pages
 {
     /// <summary>
-    /// Логика взаимодействия для MainWindow.xaml
+    /// Логика взаимодействия для PasswordPage.xaml
     /// </summary>
-    public partial class MainWindow : Window
+    public partial class PasswordPage : Page
     {
-        public MainWindow()
+        public PasswordPage()
         {
             InitializeComponent();
         }

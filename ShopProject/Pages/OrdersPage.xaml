@@ -1,0 +1,57 @@
+﻿<Page x:Class="ShopProject.Pages.OrdersPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:ShopProject.Pages"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="OrdersPage" Background="White">
+
+    <Grid>
+        <Grid Margin="15">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <ListBox x:Name="OrdersList" Grid.Row="0" HorizontalContentAlignment="Stretch"
+                 MouseDoubleClick="OrdersList_MouseDoubleClick">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Border BorderBrush="#CCCCCC" BorderThickness="1" Padding="12" Margin="2" Background="White">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="180"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Слева: Артикул заказа (жирным), статус, адрес, дата заказа -->
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="{Binding ArticlesText, StringFormat='Артикул заказа: {0}'}" FontWeight="Bold" FontSize="15"/>
+                                    <TextBlock Text="{Binding OrderStatuses.StatusName, StringFormat='Статус заказа: {0}'}" Margin="0,3,0,0"/>
+                                    <TextBlock Text="{Binding PickupPoints.Address, StringFormat='Адрес пункта выдачи: {0}'}" Margin="0,3,0,0"/>
+                                    <TextBlock Text="{Binding OrderDate, StringFormat='Дата заказа: {0:dd.MM.yyyy}'}" Margin="0,3,0,0"/>
+                                </StackPanel>
+
+                                <!-- Справа: Дата доставки -->
+                                <Border Grid.Column="1" BorderBrush="#CCCCCC" BorderThickness="1,0,0,0" Padding="10,0">
+                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                        <TextBlock Text="Дата доставки" Foreground="Gray" HorizontalAlignment="Center"/>
+                                        <TextBlock Text="{Binding DeliveryDate, StringFormat='{}{0:dd.MM.yyyy}'}" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <!-- Кнопки управления заказами (видны только Администратору) -->
+            <StackPanel x:Name="AdminOrderPanel" Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                <Button Content="Добавить заказ" Width="140" Height="35" Style="{StaticResource AccentButton}" Margin="0,0,10,0" Click="AddOrderBtn_Click"/>
+                <Button Content="Удалить заказ" Width="130" Height="35" Click="DeleteOrderBtn_Click"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Page>
