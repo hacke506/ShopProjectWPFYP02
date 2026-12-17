@@ -9,10 +9,12 @@ namespace ShopProject
     {
         private readonly string currentRole;
         private bool isReady;
+        private readonly CustomerCart cart;
 
-        public ProductsPage(string role)
+        public ProductsPage(string role, CustomerCart cart = null)
         {
             currentRole = role;
+            this.cart = role == "Клиент" ? cart : null;
 
             InitializeComponent();
 
@@ -30,14 +32,78 @@ namespace ShopProject
                 currentRole == "Администратор" ||
                 currentRole == "Менеджер";
 
-            FilterPanel.Visibility = canManage
-                ? Visibility.Visible
-                : Visibility.Collapsed;
+            FilterPanel.Visibility = Visibility.Visible;
+            ClientPanel.Visibility = cart != null ? Visibility.Visible : Visibility.Collapsed;
+            UpdateCartInfo();
 
             bool isAdmin = currentRole == "Администратор";
             ManagePanel.Visibility = canManage ? Visibility.Visible : Visibility.Collapsed;
             BtnAdd.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
             BtnDelete.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void UpdateCartInfo()
+        {
+            if (cart != null)
+                TxtCartInfo.Text = "В корзине: " + cart.Lines.Sum(i => (long)i.Quantity);
+        }
+
+        private void BtnAddToCart_Click(object sender, RoutedEventArgs e)
+        {
+            if (cart == null) return;
+
+            int id = GetSelectedProductID();
+            if (id == 0) return;
+
+            int quantity;
+            if (!int.TryParse(TxtCartQuantity.Text, out quantity) || quantity <= 0)
+            {
+                MessageBox.Show("Введите положительное количество.");
+                return;
+            }
+
+            try
+            {
+                using (var db = new BuildShopDBEntities())
+                {
+                    var p = db.Products.Find(id);
+                    if (p == null)
+                    {
+                        MessageBox.Show("Товар больше недоступен.");
+                        LoadProducts();
+                        return;
+                    }
+
+                    var line = cart.Lines.FirstOrDefault(i => i.ProductID == id);
+                    long requested = (line == null ? 0L : line.Quantity) + quantity;
+                    if (requested > p.StockQuantity)
+                    {
+                        MessageBox.Show("Недостаточно товара на складе.");
+                        return;
+                    }
+
+                    if (line == null)
+                    {
+                        line = new CartLine { ProductID = id, Article = p.Article, ProductName = p.ProductName };
+                        cart.Lines.Add(line);
+                    }
+                    line.Quantity = (int)requested;
+                    line.UnitPrice = p.Price;
+                    line.Discount = p.Discount;
+                    UpdateCartInfo();
+                    TxtCartQuantity.Text = "1";
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка добавления товара: " + ex.Message);
+            }
+        }
+
+        private void BtnOpenCart_Click(object sender, RoutedEventArgs e)
+        {
+            if (cart != null)
+                NavigationService.Navigate(new CartPage(cart));
         }
 
         private void LoadFilters()

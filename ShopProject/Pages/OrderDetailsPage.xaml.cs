@@ -9,12 +9,15 @@ namespace ShopProject
     public partial class OrderDetailsPage : Page
     {
         private readonly string currentRole;
+        private readonly int? customerID;
 
-        public OrderDetailsPage(string role, int id)
+        public OrderDetailsPage(string role, int id, int? userID = null)
         {
             InitializeComponent();
             currentRole = role;
-            if (role != "Администратор" && role != "Менеджер")
+            customerID = role == "Клиент" ? userID : null;
+            if (role != "Администратор" && role != "Менеджер" &&
+                !(role == "Клиент" && customerID.HasValue))
             {
                 IsEnabled = false;
                 return;
@@ -24,11 +27,17 @@ namespace ShopProject
             {
                 using (var db = new BuildShopDBEntities())
                 {
-                    var order = db.Orders
+                    var query = db.Orders
                         .Include(o => o.Users)
                         .Include(o => o.OrderStatuses)
-                        .Include(o => o.PickupPoints.Streets.Cities)
-                        .FirstOrDefault(o => o.OrderID == id);
+                        .Include(o => o.PickupPoints.Streets.Cities);
+
+                    if (currentRole == "Клиент")
+                    {
+                        int ownerID = customerID.Value;
+                        query = query.Where(o => o.UserID == ownerID);
+                    }
+                    var order = query.FirstOrDefault(o => o.OrderID == id);
 
                     if (order == null)
                     {
@@ -68,7 +77,7 @@ namespace ShopProject
 
         private void BtnBack_Click(object sender, RoutedEventArgs e)
         {
-            NavigationService.Navigate(new OrdersPage(currentRole));
+            NavigationService.Navigate(new OrdersPage(currentRole, customerID));
         }
     }
 }

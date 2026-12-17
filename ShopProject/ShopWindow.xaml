@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:ShopProject"
         mc:Ignorable="d"
         Title="СтройМаркет" Height="760" Width="1200"
-        MinHeight="600" MinWidth="900" WindowStartupLocation="CenterScreen"
+        MinHeight="600" MinWidth="980" WindowStartupLocation="CenterScreen"
         Background="#F5F5F5" FontFamily="Segoe UI">
     <Window.Resources>
 
@@ -37,7 +37,7 @@
                            FontWeight="Bold"
                            Foreground="#F9A825"
                            VerticalAlignment="Center"
-                           Margin="0,0,30,0"/>
+                           Margin="0,0,20,0"/>
 
                 <Button Content="Товары"
                         Click="BtnProducts_Click"
@@ -47,7 +47,10 @@
                         Content="Заказы"
                         Click="BtnOrders_Click"/>
 
-                <Button Content="Выйти"
+                <Button x:Name="BtnCart" Content="Корзина"
+                        Margin="10,0,0,0" Click="BtnCart_Click"/>
+
+                <Button x:Name="BtnExit" Content="Выйти"
                         DockPanel.Dock="Right"
                         Click="BtnExit_Click"/>
 
@@ -58,7 +61,7 @@
                             VerticalAlignment="Center"
                             Margin="0,0,20,0">
 
-                    <TextBlock x:Name="TxtFullName"
+                    <TextBlock x:Name="TxtFullName" MaxWidth="190" TextTrimming="CharacterEllipsis"
                                Foreground="White"
                                FontWeight="Bold"
                                TextAlignment="Right"/>

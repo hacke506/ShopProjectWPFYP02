@@ -94,6 +94,15 @@
             <Button x:Name="BtnEdit" Content="Редактировать" Margin="0,0,10,0" Click="BtnEdit_Click"/>
             <Button x:Name="BtnDelete" Content="Удалить" Background="#C62828" Foreground="White" Click="BtnDelete_Click"/>
         </WrapPanel>
+
+        <WrapPanel x:Name="ClientPanel" Margin="0,0,0,8">
+            <TextBlock Text="Количество:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <TextBox x:Name="TxtCartQuantity" Text="1" Width="65" Height="36"
+                     VerticalContentAlignment="Center" Margin="0,0,10,0"/>
+            <Button Content="В корзину" Click="BtnAddToCart_Click" Margin="0,0,10,0"/>
+            <Button Content="Открыть корзину" Click="BtnOpenCart_Click"/>
+            <TextBlock x:Name="TxtCartInfo" VerticalAlignment="Center" Foreground="#263238" Margin="12,0,0,0"/>
+        </WrapPanel>
         </StackPanel>
 
         <ListView x:Name="ListProducts"

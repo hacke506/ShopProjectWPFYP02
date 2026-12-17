@@ -9,11 +9,13 @@ namespace ShopProject
     public partial class OrdersPage : Page
     {
         private readonly string currentRole;
+        private readonly int? customerID;
         private bool isReady;
 
-        public OrdersPage(string role)
+        public OrdersPage(string role, int? userID = null)
         {
             currentRole = role;
+            customerID = role == "Клиент" ? userID : null;
 
             InitializeComponent();
 
@@ -32,12 +34,15 @@ namespace ShopProject
         private bool CanViewOrders()
         {
             return currentRole == "Администратор" ||
-                   currentRole == "Менеджер";
+                   currentRole == "Менеджер" ||
+                   (currentRole == "Клиент" && customerID.HasValue);
         }
 
         private void ConfigureInterface()
         {
             bool isAdmin = currentRole == "Администратор";
+            if (customerID.HasValue)
+                TxtOrdersTitle.Text = "Мои заказы";
 
             BtnAdd.Visibility = isAdmin
                 ? Visibility.Visible
@@ -97,6 +102,11 @@ namespace ShopProject
                 using (var db = new BuildShopDBEntities())
                 {
                     var query = db.Orders.AsQueryable();
+                    if (currentRole == "Клиент")
+                    {
+                        int id = customerID.Value;
+                        query = query.Where(o => o.UserID == id);
+                    }
 
                     string search = TxtSearch.Text.Trim();
 
@@ -239,7 +249,7 @@ namespace ShopProject
                 return;
 
             NavigationService.Navigate(
-                new OrderDetailsPage(currentRole, id));
+                new OrderDetailsPage(currentRole, id, customerID));
         }
 
         private void BtnAdd_Click(

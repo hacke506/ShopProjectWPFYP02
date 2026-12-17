@@ -53,7 +53,7 @@ namespace ShopProject
 
                     string role = user.Roles.RoleName;
 
-                    OpenShop(role, fullName.Trim(), user.Login);
+                    OpenShop(role, fullName.Trim(), user.Login, user.UserID);
                 }
             }
             catch (Exception ex)
@@ -93,9 +93,9 @@ namespace ShopProject
             OpenShop("Гость", "Гость");
         }
 
-        private void OpenShop(string role, string fullName, string login = null)
+        private void OpenShop(string role, string fullName, string login = null, int? userID = null)
         {
-            ShopWindow window = new ShopWindow(role, fullName, login);
+            ShopWindow window = new ShopWindow(role, fullName, login, userID);
 
             Application.Current.MainWindow = window;
             window.Show();

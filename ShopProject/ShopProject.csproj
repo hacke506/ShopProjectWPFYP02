@@ -103,6 +103,10 @@
       <DependentUpon>ProductsPage.xaml</DependentUpon>
     </Compile>
     <Compile Include="ProductPhotos.cs" />
+    <Compile Include="CustomerCart.cs" />
+    <Compile Include="Pages\CartPage.xaml.cs">
+      <DependentUpon>CartPage.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Pages\ProfilePage.xaml.cs">
       <DependentUpon>ProfilePage.xaml</DependentUpon>
     </Compile>
@@ -164,6 +168,10 @@
     <Page Include="Pages\ProductsPage.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Pages\CartPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
     </Page>
     <Page Include="Pages\ProfilePage.xaml">
       <Generator>MSBuild:Compile</Generator>

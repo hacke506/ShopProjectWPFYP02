@@ -1,0 +1,80 @@
+<Page x:Class="ShopProject.CartPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Корзина" Background="#F5F5F5" FontFamily="Segoe UI">
+
+    <Page.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#F9A825"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="15,0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+    </Page.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Корзина" FontSize="26" FontWeight="Bold"
+                   Foreground="#263238" Margin="0,0,0,16"/>
+
+        <WrapPanel Grid.Row="1" Margin="0,0,0,12">
+            <Button Content="Продолжить покупки" Click="BtnBack_Click" Margin="0,0,12,0"/>
+            <TextBlock Text="Количество:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <TextBox x:Name="TxtQuantity" Width="70" Height="36" Text="1"
+                     VerticalContentAlignment="Center" Margin="0,0,10,0"/>
+            <Button Content="Изменить" Click="BtnQuantity_Click" Margin="0,0,10,0"/>
+            <Button Content="Удалить позицию" Click="BtnRemove_Click" Background="#EEEEEE"/>
+        </WrapPanel>
+
+        <DataGrid x:Name="CartGrid" Grid.Row="2" AutoGenerateColumns="False"
+                  IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False"
+                  SelectionMode="Single" SelectionUnit="FullRow"
+                  SelectionChanged="CartGrid_SelectionChanged"
+                  Background="White" GridLinesVisibility="Horizontal" RowHeight="44">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Артикул" Binding="{Binding Article}" Width="100"/>
+                <DataGridTextColumn Header="Товар" Binding="{Binding ProductName}" Width="*"/>
+                <DataGridTextColumn Header="Количество" Binding="{Binding Quantity}" Width="105"/>
+                <DataGridTextColumn Header="Цена, руб." Binding="{Binding UnitPrice, StringFormat=N2}" Width="105"/>
+                <DataGridTextColumn Header="Скидка (%)" Binding="{Binding Discount, StringFormat=N2}" Width="100"/>
+                <DataGridTextColumn Header="Сумма, руб." Binding="{Binding Total, StringFormat=N2}" Width="130"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <Border Grid.Row="3" Padding="16" Background="White" BorderBrush="#DDDDDD"
+                BorderThickness="1" Margin="0,14,0,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TextBlock Text="Пункт выдачи" FontWeight="SemiBold"/>
+                <Grid Grid.Row="1" Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <ComboBox x:Name="ComboPickupPoint" Height="36"
+                                  DisplayMemberPath="Address" SelectedValuePath="PickupPointID"
+                                  Margin="0,0,20,7"/>
+                        <TextBlock x:Name="TxtDelivery" Foreground="#666666"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                        <TextBlock x:Name="TxtTotal" FontSize="20" FontWeight="Bold"
+                                   HorizontalAlignment="Right" Margin="0,0,0,8"/>
+                        <Button x:Name="BtnCheckout" Content="Оформить заказ" Click="BtnCheckout_Click"
+                                MinWidth="180" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Page>

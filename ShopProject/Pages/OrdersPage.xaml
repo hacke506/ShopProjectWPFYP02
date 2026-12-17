@@ -27,7 +27,7 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Text="Управление заказами"
+        <TextBlock x:Name="TxtOrdersTitle" Text="Управление заказами"
                    FontSize="26"
                    FontWeight="Bold"
                    Foreground="#263238"
