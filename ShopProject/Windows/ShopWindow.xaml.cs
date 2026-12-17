@@ -20,30 +20,25 @@ namespace ShopProject.Windows
 
             ConfigureMenu();
 
-            MainFrame.Navigate(
-                new ProductsPage(currentRole));
+            MainFrame.Navigate(new ProductsPage(currentRole));
         }
 
         private void ConfigureMenu()
         {
-            bool canManage =
-                currentRole == "Администратор" ||
-                currentRole == "Менеджер";
+            bool canManage = currentRole == "Администратор" ||
+                             currentRole == "Менеджер";
 
             BtnOrders.Visibility = canManage
                 ? Visibility.Visible
                 : Visibility.Collapsed;
         }
 
-        private void BtnProducts_Click(
-            object sender, RoutedEventArgs e)
+        private void BtnProducts_Click(object sender, RoutedEventArgs e)
         {
-            MainFrame.Navigate(
-                new ProductsPage(currentRole));
+            MainFrame.Navigate(new ProductsPage(currentRole));
         }
 
-        private void BtnOrders_Click(
-            object sender, RoutedEventArgs e)
+        private void BtnOrders_Click(object sender, RoutedEventArgs e)
         {
             if (currentRole != "Администратор" &&
                 currentRole != "Менеджер")
@@ -51,39 +46,30 @@ namespace ShopProject.Windows
                 return;
             }
 
-            Frame frame = new Frame();
+            Frame ordersFrame = new Frame();
 
-            frame.NavigationUIVisibility =
+            ordersFrame.NavigationUIVisibility =
                 NavigationUIVisibility.Hidden;
 
             Window ordersWindow = new Window
             {
                 Title = "Заказы — МирИгрушек",
-
-                Width = 900,
-                Height = 600,
-
-                MinWidth = 700,
-                MinHeight = 450,
-
+                Width = 850,
+                Height = 550,
+                MinWidth = 650,
+                MinHeight = 400,
                 Owner = this,
-
-                WindowStartupLocation =
-                    WindowStartupLocation.CenterOwner,
-
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
                 ShowInTaskbar = false,
-
-                Content = frame
+                Content = ordersFrame
             };
 
-            frame.Navigate(
-                new OrdersPage(currentRole));
+            ordersFrame.Navigate(new OrdersPage(currentRole));
 
             ordersWindow.ShowDialog();
         }
 
-        private void BtnExit_Click(
-            object sender, RoutedEventArgs e)
+        private void BtnExit_Click(object sender, RoutedEventArgs e)
         {
             MainWindow window = new MainWindow();
 
