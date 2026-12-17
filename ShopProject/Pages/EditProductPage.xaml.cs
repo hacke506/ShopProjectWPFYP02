@@ -14,7 +14,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 
-namespace ShopProject
+namespace ShopProject.Pages
 {
     public partial class EditProductPage : Page
     {
