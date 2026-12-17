@@ -1,0 +1,59 @@
+﻿<Page x:Class="ShopProject.Pages.EditOrderPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:ShopProject.Pages"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="EditOrderPage" Background="White">
+
+    <Grid Margin="20">
+
+        <StackPanel Width="350"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+
+            <TextBlock Text="Редактирование заказа"
+                       FontSize="24"
+                       FontWeight="Bold"
+                       Margin="0,0,0,20"/>
+
+            <TextBlock Text="Клиент"/>
+            <ComboBox x:Name="ComboClient"
+                      Height="35"
+                      Margin="0,5,0,15"/>
+
+            <TextBlock Text="Статус заказа"/>
+            <ComboBox x:Name="ComboStatus"
+                      Height="35"
+                      Margin="0,5,0,15"/>
+
+            <TextBlock Text="Пункт выдачи"/>
+            <ComboBox x:Name="ComboPickupPoint"
+                      Height="35"
+                      Margin="0,5,0,15"/>
+
+            <TextBlock Text="Дата заказа"/>
+            <DatePicker x:Name="DateOrder"
+                        Margin="0,5,0,15"/>
+
+            <TextBlock Text="Дата доставки"/>
+            <DatePicker x:Name="DateDelivery"
+                        Margin="0,5,0,15"/>
+
+            <Button Content="Сохранить"
+                    Height="35"
+                    Background="#DEB887"
+                    Click="BtnSave_Click"
+                    Margin="0,10,0,10"/>
+
+            <Button Content="Назад"
+                    Height="35"
+                    Background="#F5DEB3"
+                    Click="BtnBack_Click"/>
+
+        </StackPanel>
+
+    </Grid>
+</Page>
