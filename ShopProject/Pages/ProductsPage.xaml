@@ -36,8 +36,7 @@
         <StackPanel Grid.Row="1"
                     Margin="0,0,0,15">
 
-            <WrapPanel x:Name="FilterPanel"
-                       Visibility="Collapsed">
+            <WrapPanel x:Name="FilterPanel">
 
                 <StackPanel Margin="0,0,15,10">
 
@@ -49,6 +48,12 @@
                              Margin="0,5,0,0"
                              TextChanged="TxtSearch_TextChanged"/>
 
+                </StackPanel>
+
+                <StackPanel Margin="0,0,15,10">
+                    <TextBlock Text="Категория"/>
+                    <ComboBox x:Name="ComboCategory" Width="180" Height="35"
+                              Margin="0,5,0,0" SelectionChanged="ComboSupplier_SelectionChanged"/>
                 </StackPanel>
 
                 <StackPanel Margin="0,0,15,10">
@@ -77,6 +82,10 @@
                         <ComboBoxItem Content="Без сортировки"/>
                         <ComboBoxItem Content="По возрастанию количества"/>
                         <ComboBoxItem Content="По убыванию количества"/>
+                        <ComboBoxItem Content="Цена: по возрастанию"/>
+                        <ComboBoxItem Content="Цена: по убыванию"/>
+                        <ComboBoxItem Content="Скидка: по возрастанию"/>
+                        <ComboBoxItem Content="Скидка: по убыванию"/>
 
                     </ComboBox>
 
@@ -84,6 +93,14 @@
 
             </WrapPanel>
 
+            <WrapPanel x:Name="ClientPanel" Visibility="Collapsed" Margin="0,0,0,8">
+                <TextBlock Text="Количество:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBox x:Name="TxtCartQuantity" Text="1" Width="65" Height="35"
+                         VerticalContentAlignment="Center" Margin="0,0,10,0"/>
+                <Button Content="В корзину" Click="BtnAddToCart_Click" Margin="0,0,10,0"/>
+                <Button Content="Корзина" Click="BtnCart_Click" Margin="0,0,10,0"/>
+                <TextBlock x:Name="TxtCartInfo" VerticalAlignment="Center"/>
+            </WrapPanel>
             <WrapPanel>
 
                 <Button x:Name="BtnAddProduct"

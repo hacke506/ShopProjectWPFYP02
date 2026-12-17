@@ -8,12 +8,15 @@ namespace ShopProject.Pages
     public partial class OrdersPage : Page
     {
         private readonly string currentRole;
+        private readonly int? customerID;
 
-        public OrdersPage(string role)
+        public OrdersPage(string role, int? userID = null)
         {
             InitializeComponent();
 
             currentRole = role;
+            customerID = role != "Администратор" && role != "Менеджер" && role != "Гость" ? userID : null;
+            if (customerID.HasValue) TxtOrdersTitle.Text = "Мои заказы";
 
             LoadOrders();
         }
@@ -21,7 +24,7 @@ namespace ShopProject.Pages
         private void LoadOrders()
         {
             if (currentRole != "Администратор" &&
-                currentRole != "Менеджер")
+                currentRole != "Менеджер" && !customerID.HasValue)
             {
                 return;
             }
@@ -30,8 +33,14 @@ namespace ShopProject.Pages
             {
                 using (var db = new ToyShopEntities())
                 {
+                    var query = db.Orders.AsQueryable();
+                    if (customerID.HasValue)
+                    {
+                        int id = customerID.Value;
+                        query = query.Where(o => o.UserID == id);
+                    }
                     var orders = (
-                        from order in db.Orders
+                        from order in query
 
                         join user in db.Users
                             on order.UserID equals user.UserID

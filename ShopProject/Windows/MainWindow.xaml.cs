@@ -46,14 +46,12 @@ namespace ShopProject.Windows
 
                 var user = db.Users.FirstOrDefault(u => u.Login == login);
 
-                if (user == null)
+                if (user == null || GuestCheckoutIdentity.IsReservedLogin(login) || user.Roles.RoleName == "Гость")
                 {
                     MessageBox.Show("Пользователь не найден.");
                     return;
                 }
 
-                MessageBox.Show("Пользователь найден. Роль: "
-                    + user.Roles.RoleName);
 
 
                 string fullName = user.LastName + " "
@@ -62,7 +60,7 @@ namespace ShopProject.Windows
 
                 ShopWindow window = new ShopWindow(
                     user.Roles.RoleName,
-                    fullName);
+                    fullName, user.UserID);
 
                 window.Show();
                 Close();

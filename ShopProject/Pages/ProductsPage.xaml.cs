@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using ShopProject.Windows;
 
 namespace ShopProject.Pages
 {
@@ -11,10 +12,12 @@ namespace ShopProject.Pages
     {
         private readonly string currentRole;
         private bool isReady;
+        private readonly CustomerCart cart;
 
-        public ProductsPage(string role)
+        public ProductsPage(string role, CustomerCart cart = null)
         {
             currentRole = role;
+            this.cart = cart;
 
             InitializeComponent();
 
@@ -43,9 +46,9 @@ namespace ShopProject.Pages
             bool isAdmin = currentRole == "Администратор";
             bool canManage = CanManage();
 
-            FilterPanel.Visibility = canManage
-                ? Visibility.Visible
-                : Visibility.Collapsed;
+            FilterPanel.Visibility = Visibility.Visible;
+            ClientPanel.Visibility = cart != null ? Visibility.Visible : Visibility.Collapsed;
+            UpdateCartInfo();
 
             BtnAddProduct.Visibility = isAdmin
                 ? Visibility.Visible
@@ -60,15 +63,89 @@ namespace ShopProject.Pages
                 : Visibility.Collapsed;
         }
 
-        private void LoadSuppliers()
+        private void UpdateCartInfo()
         {
-            if (!CanManage())
-                return;
+            if (cart != null)
+                TxtCartInfo.Text = "В корзине: " + cart.Lines.Sum(i => (long)i.Quantity);
+        }
 
+        private void BtnAddToCart_Click(object sender, RoutedEventArgs e)
+        {
+            if (cart == null) return;
+            if (!(ListProducts.SelectedValue is int))
+            {
+                MessageBox.Show("Выберите товар.");
+                return;
+            }
+
+            int quantity;
+            if (!int.TryParse(TxtCartQuantity.Text, out quantity) || quantity <= 0)
+            {
+                MessageBox.Show("Введите положительное количество.");
+                return;
+            }
+
+            int id = (int)ListProducts.SelectedValue;
             try
             {
                 using (var db = new ToyShopEntities())
                 {
+                    var p = db.Products.Find(id);
+                    if (p == null)
+                    {
+                        MessageBox.Show("Товар больше недоступен.");
+                        LoadProducts();
+                        return;
+                    }
+
+                    var line = cart.Lines.FirstOrDefault(i => i.ProductID == id);
+                    long requested = (line == null ? 0L : line.Quantity) + quantity;
+                    if (requested > p.StockQuantity)
+                    {
+                        MessageBox.Show("Недостаточно товара на складе.");
+                        return;
+                    }
+
+                    if (line == null)
+                    {
+                        line = new CartLine { ProductID = id, Article = p.Article, ProductName = p.ProductName };
+                        cart.Lines.Add(line);
+                    }
+                    line.Quantity = (int)requested;
+                    line.UnitPrice = p.Price;
+                    line.Discount = p.Discount;
+                    UpdateCartInfo();
+                    TxtCartQuantity.Text = "1";
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка добавления товара: " + ex.Message);
+            }
+        }
+
+        private void BtnCart_Click(object sender, RoutedEventArgs e)
+        {
+            if (cart == null) return;
+            var window = new CartWindow(cart) { Owner = Window.GetWindow(this) };
+            window.ShowDialog();
+            UpdateCartInfo();
+            LoadProducts();
+        }
+
+        private void LoadSuppliers()
+        {
+            try
+            {
+                using (var db = new ToyShopEntities())
+                {
+                    var categories = db.Categories.OrderBy(c => c.CategoryName).ToList();
+                    categories.Insert(0, new Categories { CategoryID = 0, CategoryName = "Все категории" });
+                    ComboCategory.ItemsSource = categories;
+                    ComboCategory.DisplayMemberPath = "CategoryName";
+                    ComboCategory.SelectedValuePath = "CategoryID";
+                    ComboCategory.SelectedIndex = 0;
+
                     var suppliers = db.Suppliers
                         .OrderBy(s => s.SupplierName)
                         .ToList();
@@ -100,52 +177,35 @@ namespace ShopProject.Pages
                 {
                     var query = db.Products.AsQueryable();
 
-                    if (CanManage())
+                    string search = TxtSearch.Text.Trim();
+                    if (!string.IsNullOrWhiteSpace(search))
+                        query = query.Where(p => p.ProductName.Contains(search) ||
+                            p.Article.Contains(search) || p.Description.Contains(search) ||
+                            p.Categories.CategoryName.Contains(search) ||
+                            p.Manufacturers.ManufacturerName.Contains(search) ||
+                            p.Suppliers.SupplierName.Contains(search));
+
+                    if (ComboCategory.SelectedValue is int && (int)ComboCategory.SelectedValue != 0)
                     {
-                        string search = TxtSearch.Text.Trim();
-
-                        if (!string.IsNullOrWhiteSpace(search))
-                        {
-                            query = query.Where(p =>
-                                p.ProductName.Contains(search) ||
-                                p.Article.Contains(search) ||
-                                p.Description.Contains(search) ||
-                                p.Categories.CategoryName.Contains(search) ||
-                                p.Manufacturers.ManufacturerName.Contains(search) ||
-                                p.Suppliers.SupplierName.Contains(search));
-                        }
-
-                        if (ComboSupplier.SelectedValue is int)
-                        {
-                            int supplierID =
-                                (int)ComboSupplier.SelectedValue;
-
-                            if (supplierID != 0)
-                            {
-                                query = query.Where(p =>
-                                    p.SupplierID == supplierID);
-                            }
-                        }
-
-                        if (ComboSort.SelectedIndex == 1)
-                        {
-                            query = query.OrderBy(p =>
-                                p.StockQuantity);
-                        }
-                        else if (ComboSort.SelectedIndex == 2)
-                        {
-                            query = query.OrderByDescending(p =>
-                                p.StockQuantity);
-                        }
-                        else
-                        {
-                            query = query.OrderBy(p =>
-                                p.ProductID);
-                        }
+                        int categoryID = (int)ComboCategory.SelectedValue;
+                        query = query.Where(p => p.CategoryID == categoryID);
                     }
-                    else
+
+                    if (ComboSupplier.SelectedValue is int && (int)ComboSupplier.SelectedValue != 0)
                     {
-                        query = query.OrderBy(p => p.ProductID);
+                        int supplierID = (int)ComboSupplier.SelectedValue;
+                        query = query.Where(p => p.SupplierID == supplierID);
+                    }
+
+                    switch (ComboSort.SelectedIndex)
+                    {
+                        case 1: query = query.OrderBy(p => p.StockQuantity); break;
+                        case 2: query = query.OrderByDescending(p => p.StockQuantity); break;
+                        case 3: query = query.OrderBy(p => p.Price * (1m - p.Discount / 100m)); break;
+                        case 4: query = query.OrderByDescending(p => p.Price * (1m - p.Discount / 100m)); break;
+                        case 5: query = query.OrderBy(p => p.Discount); break;
+                        case 6: query = query.OrderByDescending(p => p.Discount); break;
+                        default: query = query.OrderBy(p => p.ProductID); break;
                     }
 
                     ListProducts.ItemsSource = query
