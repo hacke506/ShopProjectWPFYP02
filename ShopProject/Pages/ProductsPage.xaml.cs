@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace ShopProject
 {
@@ -273,20 +274,25 @@ namespace ShopProject
 
         private int GetSelectedProductID()
         {
-            var selected = ListProducts.SelectedItem;
-            if (selected == null)
+            if (!(ListProducts.SelectedValue is int))
             {
                 MessageBox.Show("Выберите товар.");
                 return 0;
             }
 
-            return Convert.ToInt32(selected.GetType().GetProperty("ProductID").GetValue(selected));
+            return (int)ListProducts.SelectedValue;
         }
 
         private void BtnAdd_Click(object sender, RoutedEventArgs e)
         {
             if (currentRole == "Администратор")
                 NavigationService.Navigate(new EditProductPage(currentRole));
+        }
+
+        private void ListProducts_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            if (ListProducts.SelectedItem != null)
+                BtnEdit_Click(sender, e);
         }
 
         private void BtnEdit_Click(object sender, RoutedEventArgs e)

@@ -91,7 +91,7 @@
 
         <WrapPanel x:Name="ManagePanel" Margin="0,0,0,8">
             <Button x:Name="BtnAdd" Content="Добавить товар" Margin="0,0,10,0" Click="BtnAdd_Click"/>
-            <Button x:Name="BtnEdit" Content="Редактировать" Margin="0,0,10,0" Click="BtnEdit_Click"/>
+            <Button x:Name="BtnEdit" Content="Редактировать товар" Margin="0,0,10,0" Click="BtnEdit_Click"/>
             <Button x:Name="BtnDelete" Content="Удалить" Background="#C62828" Foreground="White" Click="BtnDelete_Click"/>
         </WrapPanel>
 
@@ -105,7 +105,8 @@
         </WrapPanel>
         </StackPanel>
 
-        <ListView x:Name="ListProducts"
+        <ListView x:Name="ListProducts" SelectedValuePath="ProductID"
+                  MouseDoubleClick="ListProducts_MouseDoubleClick"
                   Grid.Row="2"
                   Background="Transparent"
                   BorderThickness="0"

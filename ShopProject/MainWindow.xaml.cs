@@ -19,7 +19,7 @@ namespace ShopProject
             string password = TxtPassword.Password;
 
             if (string.IsNullOrWhiteSpace(login) ||
-                string.IsNullOrWhiteSpace(password))
+                string.IsNullOrEmpty(password))
             {
                 MessageBox.Show("Введите логин и пароль.");
                 return;
@@ -30,12 +30,16 @@ namespace ShopProject
                 using (var db = new BuildShopDBEntities())
                 {
                     var user = db.Users
+                        .AsNoTracking()
                         .Include(u => u.Roles)
-                        .FirstOrDefault(u => u.Login == login);
+                        .FirstOrDefault(u => u.Login.Trim() == login);
 
-                    if (user == null || GuestCheckoutIdentity.IsReservedLogin(login) || user.Roles.RoleName == "Гость")
+                    if (user == null || GuestCheckoutIdentity.IsReservedLogin(login) ||
+                        user.Roles == null || string.IsNullOrWhiteSpace(user.Roles.RoleName) ||
+                        user.Roles.RoleName.Trim() == "Гость")
                     {
-                        MessageBox.Show("Неверный логин или пароль.");
+                        MessageBox.Show("Неверный логин или пароль. Используйте данные из BuildShopDB.sql.",
+                            "Авторизация", MessageBoxButton.OK, MessageBoxImage.Warning);
                         return;
                     }
 
@@ -51,14 +55,15 @@ namespace ShopProject
                                       user.FirstName + " " +
                                       (user.MiddleName ?? "");
 
-                    string role = user.Roles.RoleName;
+                    string role = user.Roles.RoleName.Trim();
 
                     OpenShop(role, fullName.Trim(), user.Login, user.UserID);
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Ошибка авторизации: " + ex.Message);
+                MessageBox.Show("Не удалось выполнить вход. Проверьте подключение к BuildShopDB.\n" + ex.Message,
+                    "Ошибка авторизации", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

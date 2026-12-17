@@ -1,6 +1,7 @@
 using Microsoft.Win32;
 using System;
 using System.Linq;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -189,17 +190,17 @@ namespace ShopProject
             decimal discount;
             int quantity;
 
-            if (!decimal.TryParse(TxtPrice.Text, out price) ||
-                price < 0 || price > 9999999999.99m)
+            if (!TryParseDecimal(TxtPrice.Text, out price) ||
+                price < 0 || price > 9999999999.99m || decimal.Round(price, 2) != price)
             {
-                MessageBox.Show("Введите корректную стоимость.");
+                MessageBox.Show("Введите корректную цену, не более двух знаков после запятой.");
                 return;
             }
 
-            if (!decimal.TryParse(TxtDiscount.Text, out discount) ||
-                discount < 0 || discount > 100)
+            if (!TryParseDecimal(TxtDiscount.Text, out discount) ||
+                discount < 0 || discount > 100 || decimal.Round(discount, 2) != discount)
             {
-                MessageBox.Show("Скидка должна быть от 0 до 100.");
+                MessageBox.Show("Скидка должна быть от 0 до 100, не более двух знаков после запятой.");
                 return;
             }
 
@@ -293,6 +294,13 @@ namespace ShopProject
                 if (!saved) ProductPhotos.RemoveNewFile(newPhoto);
                 MessageBox.Show("Ошибка сохранения: " + ex.Message);
             }
+        }
+
+        private static bool TryParseDecimal(string text, out decimal value)
+        {
+            return decimal.TryParse(text.Trim().Replace(',', '.'),
+                NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign,
+                CultureInfo.InvariantCulture, out value);
         }
 
         private void BtnBack_Click(
