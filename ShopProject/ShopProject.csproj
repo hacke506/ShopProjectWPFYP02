@@ -204,6 +204,18 @@
     <None Include="App.config" />
   </ItemGroup>
   <ItemGroup>
+    <Resource Include="Icons\icon.png" />
+    <Resource Include="Icons\picture.png" />
+    <Resource Include="Images\1.JPG" />
+    <Resource Include="Images\10.JPG" />
+    <Resource Include="Images\2.JPG" />
+    <Resource Include="Images\3.JPG" />
+    <Resource Include="Images\4.JPG" />
+    <Resource Include="Images\5.JPG" />
+    <Resource Include="Images\6.JPG" />
+    <Resource Include="Images\7.JPG" />
+    <Resource Include="Images\8.JPG" />
+    <Resource Include="Images\9.JPG" />
     <Content Include="Model1.Context.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
       <LastGenOutput>Model1.Context.cs</LastGenOutput>
@@ -219,21 +231,9 @@
     <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="Icons\icon.png" />
-    <Resource Include="Icons\picture.png" />
-    <Content Include="Images\*.JPG"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+    <Content Include="Images\*.JPG">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <ItemGroup>
-    <Resource Include="Icons\add.png" />
-    <Resource Include="Icons\edit.png" />
-    <Resource Include="Icons\delete.png" />
-    <Resource Include="Icons\search.png" />
-    <Resource Include="Icons\back.png" />
-    <Resource Include="Icons\exit.png" />
-    <Resource Include="Icons\products.png" />
-    <Resource Include="Icons\orders.png" />
-    <Resource Include="Icons\user.png" />
-    <Resource Include="Icons\save.png" />
-  </ItemGroup>
 </Project>

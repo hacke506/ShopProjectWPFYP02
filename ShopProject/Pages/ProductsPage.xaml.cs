@@ -31,6 +31,7 @@ namespace ShopProject.Pages
             currentRole = role;
 
             ConfigureInterface();
+            LoadProducts();
         }
 
         private void ConfigureInterface()
@@ -71,8 +72,13 @@ namespace ShopProject.Pages
                             ManufacturerName = p.Manufacturers.ManufacturerName,
                             SupplierName = p.Suppliers.SupplierName,
                             UnitName = p.Units.UnitName
+
+
                         })
                         .ToList();
+
+
+
                 }
             }
             catch (Exception ex)
