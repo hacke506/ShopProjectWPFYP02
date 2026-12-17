@@ -6,7 +6,105 @@
         xmlns:local="clr-namespace:ShopProject"
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
+    <Window.Resources>
+
+        <Style TargetType="Button">
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Background" Value="#F9A825"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="8,0"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <Style TargetType="PasswordBox">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="8,0"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+    </Window.Resources>
+
     <Grid>
-        
+
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="320"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Background="#263238">
+
+            <StackPanel VerticalAlignment="Center"
+                        Margin="20">
+
+                <TextBlock Text="СтройМаркет"
+                           FontSize="32"
+                           FontWeight="Bold"
+                           Foreground="#F9A825"
+                           HorizontalAlignment="Center"/>
+
+                <TextBlock Text="Магазин строительных материалов"
+                           FontSize="14"
+                           Foreground="White"
+                           TextWrapping="Wrap"
+                           TextAlignment="Center"
+                           Margin="0,12,0,0"/>
+
+            </StackPanel>
+
+        </Border>
+
+        <Border Grid.Column="1"
+                Width="340"
+                Padding="25"
+                Background="White"
+                BorderBrush="#DDDDDD"
+                BorderThickness="1"
+                VerticalAlignment="Center"
+                HorizontalAlignment="Center">
+
+            <StackPanel>
+
+                <TextBlock Text="Авторизация"
+                           FontSize="26"
+                           FontWeight="Bold"
+                           HorizontalAlignment="Center"
+                           Margin="0,0,0,25"/>
+
+                <TextBlock Text="Логин"
+                           Margin="0,0,0,6"/>
+
+                <TextBox x:Name="TxtLogin"
+                         Margin="0,0,0,18"/>
+
+                <TextBlock Text="Пароль"
+                           Margin="0,0,0,6"/>
+
+                <PasswordBox x:Name="TxtPassword"
+                             Margin="0,0,0,25"/>
+
+                <Button Content="Войти"
+                        FontWeight="SemiBold"
+                        IsDefault="True"
+                        Click="BtnLogin_Click"
+                        Margin="0,0,0,10"/>
+
+                <Button Content="Войти как гость"
+                        Background="White"
+                        BorderBrush="#263238"
+                        BorderThickness="1"
+                        Click="BtnGuest_Click"/>
+
+            </StackPanel>
+
+        </Border>
+
     </Grid>
 </Window>

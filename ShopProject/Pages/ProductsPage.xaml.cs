@@ -1,0 +1,260 @@
+﻿using System;
+using System.IO;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+
+namespace ShopProject
+{
+    public partial class ProductsPage : Page
+    {
+        private readonly string currentRole;
+        private bool isReady;
+
+        public ProductsPage(string role)
+        {
+            currentRole = role;
+
+            InitializeComponent();
+
+            ConfigureInterface();
+            LoadFilters();
+
+            isReady = true;
+
+            LoadProducts();
+        }
+
+        private void ConfigureInterface()
+        {
+            bool canManage =
+                currentRole == "Администратор" ||
+                currentRole == "Менеджер";
+
+            FilterPanel.Visibility = canManage
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+        }
+
+        private void LoadFilters()
+        {
+            try
+            {
+                using (var db = new BuildShopDBEntities())
+                {
+                    var categories = db.Categories
+                        .OrderBy(c => c.CategoryName)
+                        .ToList();
+
+                    categories.Insert(0, new Categories
+                    {
+                        CategoryID = 0,
+                        CategoryName = "Все категории"
+                    });
+
+                    ComboCategory.ItemsSource = categories;
+                    ComboCategory.DisplayMemberPath = "CategoryName";
+                    ComboCategory.SelectedValuePath = "CategoryID";
+                    ComboCategory.SelectedIndex = 0;
+
+                    var suppliers = db.Suppliers
+                        .OrderBy(s => s.SupplierName)
+                        .ToList();
+
+                    suppliers.Insert(0, new Suppliers
+                    {
+                        SupplierID = 0,
+                        SupplierName = "Все поставщики"
+                    });
+
+                    ComboSupplier.ItemsSource = suppliers;
+                    ComboSupplier.DisplayMemberPath = "SupplierName";
+                    ComboSupplier.SelectedValuePath = "SupplierID";
+                    ComboSupplier.SelectedIndex = 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Ошибка загрузки фильтров: " + ex.Message);
+            }
+        }
+
+        private void LoadProducts()
+        {
+            try
+            {
+                using (var db = new BuildShopDBEntities())
+                {
+                    var query = db.Products.AsQueryable();
+
+                    string search = TxtSearch.Text.Trim();
+
+                    if (!string.IsNullOrWhiteSpace(search))
+                    {
+                        query = query.Where(p =>
+                            p.ProductName.Contains(search) ||
+                            p.Article.Contains(search) ||
+                            p.Description.Contains(search) ||
+                            p.Categories.CategoryName.Contains(search) ||
+                            p.Manufacturers.ManufacturerName.Contains(search) ||
+                            p.Suppliers.SupplierName.Contains(search));
+                    }
+
+                    if (ComboCategory.SelectedValue is int)
+                    {
+                        int categoryID =
+                            (int)ComboCategory.SelectedValue;
+
+                        if (categoryID != 0)
+                        {
+                            query = query.Where(p =>
+                                p.CategoryID == categoryID);
+                        }
+                    }
+
+                    if (ComboSupplier.SelectedValue is int)
+                    {
+                        int supplierID =
+                            (int)ComboSupplier.SelectedValue;
+
+                        if (supplierID != 0)
+                        {
+                            query = query.Where(p =>
+                                p.SupplierID == supplierID);
+                        }
+                    }
+
+                    switch (ComboSort.SelectedIndex)
+                    {
+                        case 1:
+                            query = query.OrderBy(p => p.Price);
+                            break;
+
+                        case 2:
+                            query = query.OrderByDescending(p => p.Price);
+                            break;
+
+                        case 3:
+                            query = query.OrderBy(p => p.StockQuantity);
+                            break;
+
+                        case 4:
+                            query = query.OrderByDescending(
+                                p => p.StockQuantity);
+                            break;
+
+                        default:
+                            query = query.OrderBy(p => p.ProductID);
+                            break;
+                    }
+
+                    var products = query.Select(p => new
+                    {
+                        p.ProductID,
+                        p.Article,
+                        p.ProductName,
+                        p.Description,
+                        p.Price,
+                        p.Discount,
+                        p.StockQuantity,
+                        p.Photo,
+
+                        CategoryName = p.Categories.CategoryName,
+                        ManufacturerName = p.Manufacturers.ManufacturerName,
+                        SupplierName = p.Suppliers.SupplierName,
+                        UnitName = p.Units.UnitName
+                    })
+                    .ToList()
+                    .Select(p => new
+                    {
+                        p.ProductID,
+                        p.Article,
+                        p.ProductName,
+                        p.Description,
+                        p.Price,
+                        p.Discount,
+                        p.StockQuantity,
+
+                        Photo = GetPhoto(p.Photo),
+
+                        p.CategoryName,
+                        p.ManufacturerName,
+                        p.SupplierName,
+                        p.UnitName
+                    })
+                    .ToList();
+
+                    ListProducts.ItemsSource = products;
+
+                    TxtProductCount.Text =
+                        "Количество товаров: " + products.Count;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Ошибка загрузки товаров: " + ex.Message);
+            }
+        }
+
+        private string GetPhoto(string photo)
+        {
+            if (string.IsNullOrWhiteSpace(photo))
+                return null;
+
+            if (Path.IsPathRooted(photo) && File.Exists(photo))
+                return new Uri(photo).AbsoluteUri;
+
+            string path = "pack://application:,,,/Images/"
+                          + Path.GetFileName(photo);
+
+            try
+            {
+                var resource = Application.GetResourceStream(
+                    new Uri(path));
+
+                if (resource != null)
+                {
+                    resource.Stream.Dispose();
+                    return path;
+                }
+            }
+            catch
+            {
+                return null;
+            }
+
+            return null;
+        }
+
+        private void TxtSearch_TextChanged(
+            object sender, TextChangedEventArgs e)
+        {
+            if (isReady)
+                LoadProducts();
+        }
+
+        private void Filter_Changed(
+            object sender, SelectionChangedEventArgs e)
+        {
+            if (isReady)
+                LoadProducts();
+        }
+
+        private void BtnReset_Click(
+            object sender, RoutedEventArgs e)
+        {
+            isReady = false;
+
+            TxtSearch.Clear();
+            ComboCategory.SelectedIndex = 0;
+            ComboSupplier.SelectedIndex = 0;
+            ComboSort.SelectedIndex = 0;
+
+            isReady = true;
+
+            LoadProducts();
+        }
+    }
+}

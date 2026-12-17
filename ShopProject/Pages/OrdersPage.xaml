@@ -1,0 +1,165 @@
+﻿<Page x:Class="ShopProject.OrdersPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Заказы"
+      Background="#F5F5F5"
+      FontFamily="Segoe UI">
+
+    <Page.Resources>
+
+        <Style TargetType="Button">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="15,0"/>
+            <Setter Property="Background" Value="#F9A825"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+        </Style>
+
+    </Page.Resources>
+
+    <Grid Margin="20">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Управление заказами"
+                   FontSize="26"
+                   FontWeight="Bold"
+                   Foreground="#263238"
+                   Margin="0,0,0,20"/>
+
+        <WrapPanel Grid.Row="1"
+                   Margin="0,0,0,15">
+
+            <StackPanel Margin="0,0,15,0">
+
+                <TextBlock Text="Поиск заказа"/>
+
+                <TextBox x:Name="TxtSearch"
+                         Width="250"
+                         Height="35"
+                         Margin="0,5,0,0"
+                         VerticalContentAlignment="Center"
+                         TextChanged="TxtSearch_TextChanged"/>
+
+            </StackPanel>
+
+            <StackPanel Margin="0,0,15,0">
+
+                <TextBlock Text="Статус заказа"/>
+
+                <ComboBox x:Name="ComboStatus"
+                          Width="200"
+                          Height="35"
+                          Margin="0,5,0,0"
+                          SelectionChanged="ComboStatus_SelectionChanged"/>
+
+            </StackPanel>
+
+            <Button Content="Обновить"
+                    VerticalAlignment="Bottom"
+                    Click="BtnRefresh_Click"/>
+
+        </WrapPanel>
+
+        <DataGrid x:Name="OrdersGrid"
+                  Grid.Row="2"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  SelectionMode="Single"
+                  SelectionUnit="FullRow"
+                  Background="White"
+                  BorderBrush="#DDDDDD"
+                  GridLinesVisibility="Horizontal"
+                  RowHeight="45"
+                  ColumnHeaderHeight="40"
+                  MouseDoubleClick="OrdersGrid_MouseDoubleClick">
+
+            <DataGrid.Columns>
+
+                <DataGridTextColumn Header="№ заказа"
+                                    Binding="{Binding OrderID}"
+                                    Width="80"/>
+
+                <DataGridTextColumn Header="Покупатель"
+                                    Binding="{Binding FullName}"
+                                    Width="*"/>
+
+                <DataGridTextColumn Header="Дата заказа"
+                                    Binding="{Binding OrderDate,
+                                    StringFormat=dd.MM.yyyy}"
+                                    Width="110"/>
+
+                <DataGridTextColumn Header="Дата доставки"
+                                    Binding="{Binding DeliveryDate,
+                                    StringFormat=dd.MM.yyyy}"
+                                    Width="110"/>
+
+                <DataGridTextColumn Header="Пункт выдачи"
+                                    Binding="{Binding Address}"
+                                    Width="*"/>
+
+                <DataGridTextColumn Header="Код выдачи"
+                                    Binding="{Binding PickupCode}"
+                                    Width="90"/>
+
+                <DataGridTextColumn Header="Статус"
+                                    Binding="{Binding StatusName}"
+                                    Width="120"/>
+
+                <DataGridTextColumn Header="Стоимость"
+                                    Binding="{Binding TotalPrice,
+                                    StringFormat={}{0:N2} руб.}"
+                                    Width="120"/>
+
+            </DataGrid.Columns>
+
+        </DataGrid>
+
+        <Grid Grid.Row="3"
+              Margin="0,15,0,0">
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock x:Name="TxtOrderCount"
+                       VerticalAlignment="Center"
+                       FontSize="14"
+                       Text="Количество заказов: 0"/>
+
+            <StackPanel Grid.Column="1"
+                        Orientation="Horizontal">
+
+                <Button Content="Состав заказа"
+                        Click="BtnDetails_Click"/>
+
+                <Button x:Name="BtnAdd"
+                        Content="Добавить"
+                        Click="BtnAdd_Click"/>
+
+                <Button x:Name="BtnEdit"
+                        Content="Редактировать"
+                        Click="BtnEdit_Click"/>
+
+                <Button x:Name="BtnDelete"
+                        Content="Удалить"
+                        Background="#C62828"
+                        Foreground="White"
+                        Click="BtnDelete_Click"/>
+
+            </StackPanel>
+
+        </Grid>
+
+    </Grid>
+
+</Page>

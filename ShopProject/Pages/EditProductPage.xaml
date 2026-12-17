@@ -1,0 +1,151 @@
+﻿<Page x:Class="ShopProject.EditProductPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Редактирование товара"
+      Background="#F5F5F5">
+
+    <Page.Resources>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Height" Value="35"/>
+            <Setter Property="Padding" Value="8,0"/>
+            <Setter Property="Margin" Value="0,5,0,15"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <Style TargetType="ComboBox">
+            <Setter Property="Height" Value="35"/>
+            <Setter Property="Margin" Value="0,5,0,15"/>
+        </Style>
+
+        <Style TargetType="Button">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Padding" Value="20,0"/>
+            <Setter Property="Background" Value="#F9A825"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+    </Page.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+
+        <Grid Margin="25">
+
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock x:Name="TxtTitle"
+                       Text="Добавление товара"
+                       FontSize="26"
+                       FontWeight="Bold"
+                       Margin="0,0,0,25"/>
+
+            <Border Grid.Row="1"
+                    Background="White"
+                    Padding="25"
+                    BorderBrush="#DDDDDD"
+                    BorderThickness="1">
+
+                <Grid>
+
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="260"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Margin="0,0,25,0">
+
+                        <Border Height="220"
+                                Background="#EEEEEE">
+
+                            <Image x:Name="ProductImage"
+                                   Stretch="Uniform"
+                                   Margin="10"/>
+
+                        </Border>
+
+                        <Button Content="Выбрать фотографию"
+                                Margin="0,15,0,0"
+                                Click="BtnPhoto_Click"/>
+
+                        <Button Content="Убрать фотографию"
+                                Background="#EEEEEE"
+                                Margin="0,10,0,0"
+                                Click="BtnRemovePhoto_Click"/>
+
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1"
+                                Margin="0,0,20,0">
+
+                        <TextBlock Text="Артикул"/>
+                        <TextBox x:Name="TxtArticle"/>
+
+                        <TextBlock Text="Наименование"/>
+                        <TextBox x:Name="TxtProductName"/>
+
+                        <TextBlock Text="Категория"/>
+                        <ComboBox x:Name="ComboCategory"/>
+
+                        <TextBlock Text="Производитель"/>
+                        <ComboBox x:Name="ComboManufacturer"/>
+
+                        <TextBlock Text="Поставщик"/>
+                        <ComboBox x:Name="ComboSupplier"/>
+
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+
+                        <TextBlock Text="Единица измерения"/>
+                        <ComboBox x:Name="ComboUnit"/>
+
+                        <TextBlock Text="Стоимость, руб."/>
+                        <TextBox x:Name="TxtPrice"/>
+
+                        <TextBlock Text="Скидка, %"/>
+                        <TextBox x:Name="TxtDiscount"/>
+
+                        <TextBlock Text="Количество на складе"/>
+                        <TextBox x:Name="TxtQuantity"/>
+
+                        <TextBlock Text="Описание"/>
+
+                        <TextBox x:Name="TxtDescription"
+                                 Height="100"
+                                 AcceptsReturn="True"
+                                 TextWrapping="Wrap"
+                                 VerticalContentAlignment="Top"
+                                 VerticalScrollBarVisibility="Auto"/>
+
+                    </StackPanel>
+
+                </Grid>
+
+            </Border>
+
+            <StackPanel Grid.Row="2"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        Margin="0,20,0,0">
+
+                <Button Content="Назад"
+                        Background="#DDDDDD"
+                        Margin="0,0,10,0"
+                        Click="BtnBack_Click"/>
+
+                <Button Content="Сохранить"
+                        Click="BtnSave_Click"/>
+
+            </StackPanel>
+
+        </Grid>
+
+    </ScrollViewer>
+
+</Page>

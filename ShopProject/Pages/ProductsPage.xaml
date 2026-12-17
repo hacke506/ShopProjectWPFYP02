@@ -1,0 +1,215 @@
+﻿<Page x:Class="ShopProject.ProductsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Каталог товаров"
+      Background="White">
+
+    <Page.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#F9A825"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="15,0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+    </Page.Resources>
+
+    <Grid Margin="20">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Строительные материалы"
+                   FontSize="26"
+                   FontWeight="Bold"
+                   Foreground="#263238"
+                   Margin="0,0,0,20"/>
+
+        <WrapPanel x:Name="FilterPanel"
+                   Grid.Row="1"
+                   Margin="0,0,0,15">
+
+            <StackPanel Margin="0,0,15,10">
+                <TextBlock Text="Поиск товаров"/>
+
+                <TextBox x:Name="TxtSearch"
+                         Width="240"
+                         Height="35"
+                         Margin="0,5,0,0"
+                         VerticalContentAlignment="Center"
+                         TextChanged="TxtSearch_TextChanged"/>
+            </StackPanel>
+
+            <StackPanel Margin="0,0,15,10">
+                <TextBlock Text="Категория"/>
+
+                <ComboBox x:Name="ComboCategory"
+                          Width="200"
+                          Height="35"
+                          Margin="0,5,0,0"
+                          SelectionChanged="Filter_Changed"/>
+            </StackPanel>
+
+            <StackPanel Margin="0,0,15,10">
+                <TextBlock Text="Поставщик"/>
+
+                <ComboBox x:Name="ComboSupplier"
+                          Width="200"
+                          Height="35"
+                          Margin="0,5,0,0"
+                          SelectionChanged="Filter_Changed"/>
+            </StackPanel>
+
+            <StackPanel Margin="0,0,15,10">
+                <TextBlock Text="Сортировка"/>
+
+                <ComboBox x:Name="ComboSort"
+                          Width="210"
+                          Height="35"
+                          Margin="0,5,0,0"
+                          SelectedIndex="0"
+                          SelectionChanged="Filter_Changed">
+
+                    <ComboBoxItem Content="Без сортировки"/>
+                    <ComboBoxItem Content="Сначала дешёвые"/>
+                    <ComboBoxItem Content="Сначала дорогие"/>
+                    <ComboBoxItem Content="По возрастанию количества"/>
+                    <ComboBoxItem Content="По убыванию количества"/>
+
+                </ComboBox>
+            </StackPanel>
+
+            <Button Content="Сбросить"
+                    VerticalAlignment="Bottom"
+                    Margin="0,0,0,10"
+                    Click="BtnReset_Click"/>
+
+        </WrapPanel>
+
+        <ListView x:Name="ListProducts"
+                  Grid.Row="2"
+                  Background="Transparent"
+                  BorderThickness="0"
+                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem">
+                    <Setter Property="HorizontalContentAlignment"
+                            Value="Stretch"/>
+                    <Setter Property="Padding" Value="0"/>
+                </Style>
+            </ListView.ItemContainerStyle>
+
+            <ListView.ItemTemplate>
+                <DataTemplate>
+
+                    <Border Background="White"
+                            BorderBrush="#DDDDDD"
+                            BorderThickness="1"
+                            Padding="15"
+                            Margin="0,0,0,10">
+
+                        <Grid>
+
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="160"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="140"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Background="#F5F5F5"
+                                    Height="140"
+                                    Margin="0,0,15,0">
+
+                                <Image Source="{Binding Photo}"
+                                       Stretch="Uniform"
+                                       Margin="10"/>
+
+                            </Border>
+
+                            <StackPanel Grid.Column="1">
+
+                                <TextBlock Text="{Binding ProductName}"
+                                           FontSize="20"
+                                           FontWeight="Bold"
+                                           TextWrapping="Wrap"
+                                           Margin="0,0,0,8"/>
+
+                                <TextBlock Text="{Binding Article,
+                                           StringFormat='Артикул: {0}'}"/>
+
+                                <TextBlock Text="{Binding CategoryName,
+                                           StringFormat='Категория: {0}'}"/>
+
+                                <TextBlock Text="{Binding ManufacturerName,
+                                           StringFormat='Производитель: {0}'}"/>
+
+                                <TextBlock Text="{Binding SupplierName,
+                                           StringFormat='Поставщик: {0}'}"/>
+
+                                <TextBlock Text="{Binding StockQuantity,
+                                           StringFormat='На складе: {0}'}"/>
+
+                                <TextBlock Text="{Binding UnitName,
+                                           StringFormat='Единица измерения: {0}'}"/>
+
+                                <TextBlock Text="{Binding Description}"
+                                           TextWrapping="Wrap"
+                                           Foreground="#666666"
+                                           Margin="0,8,0,0"/>
+
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2"
+                                        VerticalAlignment="Center">
+
+                                <TextBlock Text="{Binding Price,
+                                           StringFormat='{}{0:N2} руб.'}"
+                                           FontSize="19"
+                                           FontWeight="Bold"
+                                           HorizontalAlignment="Center"/>
+
+                                <TextBlock Text="Скидка"
+                                           HorizontalAlignment="Center"
+                                           Margin="0,10,0,5"/>
+
+                                <Border Background="#F9A825"
+                                        Padding="10">
+
+                                    <TextBlock Text="{Binding Discount,
+                                               StringFormat='{}{0}%'}"
+                                               FontSize="22"
+                                               FontWeight="Bold"
+                                               HorizontalAlignment="Center"/>
+
+                                </Border>
+
+                            </StackPanel>
+
+                        </Grid>
+
+                    </Border>
+
+                </DataTemplate>
+            </ListView.ItemTemplate>
+
+        </ListView>
+
+        <Border Grid.Row="3"
+                Background="#263238"
+                Padding="12"
+                Margin="0,10,0,0">
+
+            <TextBlock x:Name="TxtProductCount"
+                       Text="Количество товаров: 0"
+                       Foreground="White"/>
+
+        </Border>
+
+    </Grid>
+
+</Page>
