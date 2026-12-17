@@ -29,14 +29,14 @@ namespace ShopProject.Pages
             bool isManager = user != null && user.RoleID == 2;
             bool isClient = user != null && user.RoleID == 3;
 
-            FilterPanel.Visibility = Visibility.Visible;
+            FilterPanel.Visibility = user == null ? Visibility.Collapsed : Visibility.Visible;
             OrdersBtn.Visibility = isAdmin || isManager || isClient ? Visibility.Visible : Visibility.Collapsed;
             OrdersBtn.Content = isClient ? "Мои заказы" : "Заказы";
             AddBtn.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
             DeleteBtn.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
 
-            if (user == null || isClient)
-                cart = new CustomerCart(user == null ? (int?)null : user.UserID);
+            if (isClient)
+                cart = new CustomerCart(user.UserID);
 
             ClientPanel.Visibility = cart != null ? Visibility.Visible : Visibility.Collapsed;
             UpdateCartInfo();
