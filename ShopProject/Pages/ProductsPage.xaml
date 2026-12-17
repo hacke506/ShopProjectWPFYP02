@@ -1,4 +1,4 @@
-﻿<Page x:Class="ShopProject.ProductsPage"
+<Page x:Class="ShopProject.ProductsPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       Title="Каталог товаров"
@@ -29,9 +29,8 @@
                    Foreground="#263238"
                    Margin="0,0,0,20"/>
 
-        <WrapPanel x:Name="FilterPanel"
-                   Grid.Row="1"
-                   Margin="0,0,0,15">
+        <StackPanel Grid.Row="1" Margin="0,0,0,15">
+        <WrapPanel x:Name="FilterPanel">
 
             <StackPanel Margin="0,0,15,10">
                 <TextBlock Text="Поиск товаров"/>
@@ -90,6 +89,13 @@
 
         </WrapPanel>
 
+        <WrapPanel x:Name="ManagePanel" Margin="0,0,0,8">
+            <Button x:Name="BtnAdd" Content="Добавить товар" Margin="0,0,10,0" Click="BtnAdd_Click"/>
+            <Button x:Name="BtnEdit" Content="Редактировать" Margin="0,0,10,0" Click="BtnEdit_Click"/>
+            <Button x:Name="BtnDelete" Content="Удалить" Background="#C62828" Foreground="White" Click="BtnDelete_Click"/>
+        </WrapPanel>
+        </StackPanel>
+
         <ListView x:Name="ListProducts"
                   Grid.Row="2"
                   Background="Transparent"
@@ -107,11 +113,23 @@
             <ListView.ItemTemplate>
                 <DataTemplate>
 
-                    <Border Background="White"
-                            BorderBrush="#DDDDDD"
+                    <Border BorderBrush="#DDDDDD"
                             BorderThickness="1"
                             Padding="15"
                             Margin="0,0,0,10">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="White"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasLargeDiscount}" Value="True">
+                                        <Setter Property="Background" Value="#DDEFE2"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding StockQuantity}" Value="0">
+                                        <Setter Property="Background" Value="#D9EFFB"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
 
                         <Grid>
 
@@ -125,9 +143,21 @@
                                     Height="140"
                                     Margin="0,0,15,0">
 
-                                <Image Source="{Binding Photo}"
-                                       Stretch="Uniform"
-                                       Margin="10"/>
+                                <Grid>
+                                    <TextBlock Text="Нет фото" Foreground="#777777" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Photo}" Value="{x:Null}">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <Image Source="{Binding Photo}" Stretch="Uniform" Margin="8"/>
+                                </Grid>
 
                             </Border>
 
@@ -167,11 +197,35 @@
                             <StackPanel Grid.Column="2"
                                         VerticalAlignment="Center">
 
-                                <TextBlock Text="{Binding Price,
-                                           StringFormat='{}{0:N2} руб.'}"
-                                           FontSize="19"
-                                           FontWeight="Bold"
-                                           HorizontalAlignment="Center"/>
+                                <TextBlock Text="{Binding Price, StringFormat='{}{0:N2} руб.'}"
+                                           HorizontalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="FontSize" Value="19"/>
+                                            <Setter Property="FontWeight" Value="Bold"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasDiscount}" Value="True">
+                                                    <Setter Property="TextDecorations" Value="Strikethrough"/>
+                                                    <Setter Property="Foreground" Value="#666666"/>
+                                                    <Setter Property="FontSize" Value="14"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock Text="{Binding FinalPrice, StringFormat='{}{0:N2} руб.'}"
+                                           FontSize="19" FontWeight="Bold" HorizontalAlignment="Center" Foreground="#B71C1C">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasDiscount}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
 
                                 <TextBlock Text="Скидка"
                                            HorizontalAlignment="Center"

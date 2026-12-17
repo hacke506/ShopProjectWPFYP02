@@ -1,10 +1,8 @@
-﻿using Microsoft.Win32;
+using Microsoft.Win32;
 using System;
-using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media.Imaging;
 
 namespace ShopProject
 {
@@ -23,18 +21,32 @@ namespace ShopProject
             currentRole = role;
             productID = id;
 
-            LoadComboBoxes();
-
-            if (productID != 0)
+            if (role != "Администратор" && (role != "Менеджер" || id == 0))
             {
-                TxtTitle.Text = "Редактирование товара";
-                LoadProduct();
+                IsEnabled = false;
+                MessageBox.Show("Недостаточно прав.");
+                return;
             }
-            else
+
+            try
             {
-                TxtTitle.Text = "Добавление товара";
-                TxtDiscount.Text = "0";
-                TxtQuantity.Text = "0";
+                LoadComboBoxes();
+                if (productID != 0)
+                {
+                    TxtTitle.Text = "Редактирование товара";
+                    LoadProduct();
+                }
+                else
+                {
+                    TxtTitle.Text = "Добавление товара";
+                    TxtDiscount.Text = "0";
+                    TxtQuantity.Text = "0";
+                }
+            }
+            catch (Exception ex)
+            {
+                IsEnabled = false;
+                MessageBox.Show("Ошибка загрузки товара: " + ex.Message);
             }
         }
 
@@ -80,6 +92,7 @@ namespace ShopProject
                 if (product == null)
                 {
                     MessageBox.Show("Товар не найден.");
+                    IsEnabled = false;
                     return;
                 }
 
@@ -115,45 +128,20 @@ namespace ShopProject
 
             if (dialog.ShowDialog() == true)
             {
+                var image = ProductPhotos.Load(dialog.FileName);
+                if (image == null)
+                {
+                    MessageBox.Show("Не удалось открыть выбранное изображение.");
+                    return;
+                }
                 selectedPhoto = dialog.FileName;
-
-                ShowPhoto(selectedPhoto);
+                ProductImage.Source = image;
             }
         }
 
         private void ShowPhoto(string path)
         {
-            ProductImage.Source = null;
-
-            if (string.IsNullOrWhiteSpace(path))
-                return;
-
-            try
-            {
-                if (!Path.IsPathRooted(path))
-                {
-                    path = Path.Combine(
-                        AppDomain.CurrentDomain.BaseDirectory,
-                        "Images",
-                        Path.GetFileName(path));
-                }
-
-                if (!File.Exists(path))
-                    return;
-
-                BitmapImage image = new BitmapImage();
-
-                image.BeginInit();
-                image.CacheOption = BitmapCacheOption.OnLoad;
-                image.UriSource = new Uri(path);
-                image.EndInit();
-
-                ProductImage.Source = image;
-            }
-            catch
-            {
-                ProductImage.Source = null;
-            }
+            ProductImage.Source = ProductPhotos.Load(path);
         }
 
         private void BtnRemovePhoto_Click(
@@ -162,27 +150,6 @@ namespace ShopProject
             photo = null;
             selectedPhoto = null;
             ProductImage.Source = null;
-        }
-
-        private string SavePhoto()
-        {
-            if (string.IsNullOrWhiteSpace(selectedPhoto))
-                return photo;
-
-            string folder = Path.Combine(
-                AppDomain.CurrentDomain.BaseDirectory,
-                "Images");
-
-            Directory.CreateDirectory(folder);
-
-            string fileName = Guid.NewGuid().ToString()
-                + Path.GetExtension(selectedPhoto);
-
-            string destination = Path.Combine(folder, fileName);
-
-            File.Copy(selectedPhoto, destination);
-
-            return fileName;
         }
 
         private void BtnSave_Click(
@@ -219,17 +186,17 @@ namespace ShopProject
             }
 
             decimal price;
-            int discount;
+            decimal discount;
             int quantity;
 
             if (!decimal.TryParse(TxtPrice.Text, out price) ||
-                price <= 0)
+                price < 0 || price > 9999999999.99m)
             {
                 MessageBox.Show("Введите корректную стоимость.");
                 return;
             }
 
-            if (!int.TryParse(TxtDiscount.Text, out discount) ||
+            if (!decimal.TryParse(TxtDiscount.Text, out discount) ||
                 discount < 0 || discount > 100)
             {
                 MessageBox.Show("Скидка должна быть от 0 до 100.");
@@ -243,6 +210,15 @@ namespace ShopProject
                 return;
             }
 
+            if (TxtArticle.Text.Trim().Length > 30 || TxtProductName.Text.Trim().Length > 200 ||
+                TxtDescription.Text.Trim().Length > 1000)
+            {
+                MessageBox.Show("Слишком длинный артикул, название или описание.");
+                return;
+            }
+
+            string newPhoto = null;
+            bool saved = false;
             try
             {
                 using (var db = new BuildShopDBEntities())
@@ -299,9 +275,12 @@ namespace ShopProject
                     product.UnitID =
                         (int)ComboUnit.SelectedValue;
 
-                    product.Photo = SavePhoto();
+                    if (!string.IsNullOrEmpty(selectedPhoto))
+                        newPhoto = ProductPhotos.Save(selectedPhoto);
+                    product.Photo = newPhoto ?? photo;
 
                     db.SaveChanges();
+                    saved = true;
 
                     MessageBox.Show("Товар успешно сохранён.");
 
@@ -311,6 +290,7 @@ namespace ShopProject
             }
             catch (Exception ex)
             {
+                if (!saved) ProductPhotos.RemoveNewFile(newPhoto);
                 MessageBox.Show("Ошибка сохранения: " + ex.Message);
             }
         }
@@ -322,4 +302,4 @@ namespace ShopProject
                 new ProductsPage(currentRole));
         }
     }
-};
+}

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -144,7 +144,7 @@ namespace ShopProject
                             FullName =
                                 o.Users.LastName + " " +
                                 o.Users.FirstName + " " +
-                                o.Users.MiddleName,
+                                (o.Users.MiddleName ?? ""),
 
                             Address =
                                 o.PickupPoints.Streets.Cities.CityName +
@@ -263,8 +263,22 @@ namespace ShopProject
             if (id == 0)
                 return;
 
-            MessageBox.Show(
-                "Страница редактирования заказа ещё не создана.");
+            try
+            {
+                using (var db = new BuildShopDBEntities())
+                {
+                    if (db.Orders.Any(o => o.OrderID == id && o.OrderStatuses.StatusName == "Выдан"))
+                    {
+                        MessageBox.Show("Выданный заказ нельзя изменить. Откройте его состав.");
+                        return;
+                    }
+                }
+                NavigationService.Navigate(new EditOrderPage(currentRole, id));
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка открытия заказа: " + ex.Message);
+            }
         }
 
 
@@ -292,12 +306,19 @@ namespace ShopProject
             try
             {
                 using (var db = new BuildShopDBEntities())
+                using (var transaction = db.Database.BeginTransaction(System.Data.IsolationLevel.Serializable))
                 {
                     var order = db.Orders.Find(id);
 
                     if (order == null)
                     {
                         MessageBox.Show("Заказ не найден.");
+                        return;
+                    }
+
+                    if (db.OrderStatuses.Any(st => st.StatusID == order.StatusID && st.StatusName == "Выдан"))
+                    {
+                        MessageBox.Show("Выданный заказ нельзя удалить, чтобы сохранить историю продаж.");
                         return;
                     }
 
@@ -309,6 +330,7 @@ namespace ShopProject
                     db.Orders.Remove(order);
 
                     db.SaveChanges();
+                    transaction.Commit();
                 }
 
                 LoadOrders();

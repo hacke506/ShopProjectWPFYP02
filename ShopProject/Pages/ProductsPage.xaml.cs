@@ -1,5 +1,4 @@
-﻿using System;
-using System.IO;
+using System;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -34,6 +33,11 @@ namespace ShopProject
             FilterPanel.Visibility = canManage
                 ? Visibility.Visible
                 : Visibility.Collapsed;
+
+            bool isAdmin = currentRole == "Администратор";
+            ManagePanel.Visibility = canManage ? Visibility.Visible : Visibility.Collapsed;
+            BtnAdd.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
+            BtnDelete.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void LoadFilters()
@@ -128,11 +132,11 @@ namespace ShopProject
                     switch (ComboSort.SelectedIndex)
                     {
                         case 1:
-                            query = query.OrderBy(p => p.Price);
+                            query = query.OrderBy(p => p.Price * (1m - p.Discount / 100m));
                             break;
 
                         case 2:
-                            query = query.OrderByDescending(p => p.Price);
+                            query = query.OrderByDescending(p => p.Price * (1m - p.Discount / 100m));
                             break;
 
                         case 3:
@@ -176,7 +180,10 @@ namespace ShopProject
                         p.Discount,
                         p.StockQuantity,
 
-                        Photo = GetPhoto(p.Photo),
+                        Photo = ProductPhotos.Load(p.Photo),
+                        HasDiscount = p.Discount > 0m,
+                        HasLargeDiscount = p.Discount > 15m,
+                        FinalPrice = p.Price * (1m - p.Discount / 100m),
 
                         p.CategoryName,
                         p.ManufacturerName,
@@ -198,34 +205,70 @@ namespace ShopProject
             }
         }
 
-        private string GetPhoto(string photo)
+        private int GetSelectedProductID()
         {
-            if (string.IsNullOrWhiteSpace(photo))
-                return null;
+            var selected = ListProducts.SelectedItem;
+            if (selected == null)
+            {
+                MessageBox.Show("Выберите товар.");
+                return 0;
+            }
 
-            if (Path.IsPathRooted(photo) && File.Exists(photo))
-                return new Uri(photo).AbsoluteUri;
+            return Convert.ToInt32(selected.GetType().GetProperty("ProductID").GetValue(selected));
+        }
 
-            string path = "pack://application:,,,/Images/"
-                          + Path.GetFileName(photo);
+        private void BtnAdd_Click(object sender, RoutedEventArgs e)
+        {
+            if (currentRole == "Администратор")
+                NavigationService.Navigate(new EditProductPage(currentRole));
+        }
+
+        private void BtnEdit_Click(object sender, RoutedEventArgs e)
+        {
+            if (currentRole != "Администратор" && currentRole != "Менеджер")
+                return;
+
+            int id = GetSelectedProductID();
+            if (id != 0)
+                NavigationService.Navigate(new EditProductPage(currentRole, id));
+        }
+
+        private void BtnDelete_Click(object sender, RoutedEventArgs e)
+        {
+            if (currentRole != "Администратор")
+                return;
+
+            int id = GetSelectedProductID();
+            if (id == 0 || MessageBox.Show("Удалить выбранный товар?", "Удаление",
+                MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                return;
 
             try
             {
-                var resource = Application.GetResourceStream(
-                    new Uri(path));
-
-                if (resource != null)
+                using (var db = new BuildShopDBEntities())
                 {
-                    resource.Stream.Dispose();
-                    return path;
-                }
-            }
-            catch
-            {
-                return null;
-            }
+                    var product = db.Products.Find(id);
+                    if (product == null)
+                    {
+                        LoadProducts();
+                        return;
+                    }
 
-            return null;
+                    if (db.OrderItems.Any(i => i.ProductID == id))
+                    {
+                        MessageBox.Show("Товар входит в заказ. Удаление невозможно.");
+                        return;
+                    }
+
+                    db.Products.Remove(product);
+                    db.SaveChanges();
+                }
+                LoadProducts();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка удаления товара: " + ex.Message);
+            }
         }
 
         private void TxtSearch_TextChanged(

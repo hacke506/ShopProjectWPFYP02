@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Windows;
 using System.Data.Entity;
@@ -49,11 +49,11 @@ namespace ShopProject
 
                     string fullName = user.LastName + " " +
                                       user.FirstName + " " +
-                                      user.MiddleName;
+                                      (user.MiddleName ?? "");
 
                     string role = user.Roles.RoleName;
 
-                    OpenShop(role, fullName);
+                    OpenShop(role, fullName.Trim(), user.Login);
                 }
             }
             catch (Exception ex)
@@ -66,13 +66,13 @@ namespace ShopProject
                                     byte[] salt,
                                     byte[] hash)
         {
-            if (salt == null || hash == null || hash.Length == 0)
+            if (salt == null || salt.Length != 16 || hash == null || hash.Length != 32)
                 return false;
 
             using (var pbkdf2 = new Rfc2898DeriveBytes(
                 password,
                 salt,
-                100000,
+                600000,
                 HashAlgorithmName.SHA256))
             {
                 byte[] passwordHash = pbkdf2.GetBytes(hash.Length);
@@ -93,10 +93,11 @@ namespace ShopProject
             OpenShop("Гость", "Гость");
         }
 
-        private void OpenShop(string role, string fullName)
+        private void OpenShop(string role, string fullName, string login = null)
         {
-            ShopWindow window = new ShopWindow(role, fullName);
+            ShopWindow window = new ShopWindow(role, fullName, login);
 
+            Application.Current.MainWindow = window;
             window.Show();
             Close();
         }

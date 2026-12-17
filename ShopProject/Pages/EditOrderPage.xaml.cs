@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows;
@@ -61,6 +61,9 @@ namespace ShopProject
 
                     DateDelivery.SelectedDate =
                         DateTime.Today.AddDays(3);
+                    var newStatus = ((System.Collections.Generic.IEnumerable<OrderStatuses>)ComboStatus.ItemsSource)
+                        .FirstOrDefault(st => st.StatusName == "Новый");
+                    if (newStatus != null) ComboStatus.SelectedValue = newStatus.StatusID;
                 }
                 else
                 {
@@ -84,6 +87,7 @@ namespace ShopProject
             using (var db = new BuildShopDBEntities())
             {
                 ComboUser.ItemsSource = db.Users
+                    .Where(u => u.Roles.RoleName == "Клиент")
                     .OrderBy(u => u.LastName)
                     .Select(u => new
                     {
@@ -140,6 +144,13 @@ namespace ShopProject
                 {
                     IsEnabled = false;
                     MessageBox.Show("Заказ не найден.");
+                    return;
+                }
+
+                if (db.OrderStatuses.Any(st => st.StatusID == order.StatusID && st.StatusName == "Выдан"))
+                {
+                    MessageBox.Show("Выданный заказ нельзя изменить. Его состав доступен в списке заказов.");
+                    BtnSave.IsEnabled = false;
                     return;
                 }
 
@@ -291,6 +302,46 @@ namespace ShopProject
             UpdateTotal();
         }
 
+        private void BtnChangeQuantity_Click(object sender, RoutedEventArgs e)
+        {
+            if (currentRole != "Администратор")
+                return;
+
+            var selected = ItemsGrid.SelectedItem as OrderProduct;
+            int quantity;
+            if (selected == null)
+            {
+                MessageBox.Show("Выберите позицию заказа.");
+                return;
+            }
+
+            if (!int.TryParse(TxtQuantity.Text, out quantity) || quantity <= 0)
+            {
+                MessageBox.Show("Укажите новое количество.");
+                return;
+            }
+
+            try
+            {
+                using (var db = new BuildShopDBEntities())
+                {
+                    var product = db.Products.Find(selected.ProductID);
+                    if (product == null || quantity > product.StockQuantity)
+                    {
+                        MessageBox.Show("Недостаточно товара на складе.");
+                        return;
+                    }
+                    selected.Quantity = quantity;
+                }
+                ItemsGrid.Items.Refresh();
+                UpdateTotal();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка изменения количества: " + ex.Message);
+            }
+        }
+
         private void UpdateTotal()
         {
             decimal total = items.Sum(i => i.Total);
@@ -330,9 +381,10 @@ namespace ShopProject
                 return;
             }
 
-            if (string.IsNullOrWhiteSpace(TxtPickupCode.Text))
+            string code = TxtPickupCode.Text.Trim();
+            if (code.Length != 6 || code.Any(ch => ch < '0' || ch > '9'))
             {
-                MessageBox.Show("Введите код получения.");
+                MessageBox.Show("Код получения должен состоять из шести цифр.");
                 return;
             }
 
@@ -348,8 +400,26 @@ namespace ShopProject
             {
                 using (var db = new BuildShopDBEntities())
                 using (var transaction =
-                    db.Database.BeginTransaction())
+                    db.Database.BeginTransaction(System.Data.IsolationLevel.Serializable))
                 {
+                    int statusID = (int)ComboStatus.SelectedValue;
+                    var status = db.OrderStatuses.Find(statusID);
+                    if (status == null)
+                    {
+                        MessageBox.Show("Статус заказа не найден.");
+                        return;
+                    }
+
+                    int customerID = (int)ComboUser.SelectedValue;
+                    if (!db.Users.Any(u => u.UserID == customerID &&
+                        u.Roles.RoleName == "Клиент"))
+                    {
+                        MessageBox.Show("Выбранный покупатель недоступен.");
+                        return;
+                    }
+
+                    bool isIssued = status.StatusName == "Выдан";
+                    bool isCancelled = status.StatusName == "Отменён";
                     foreach (var item in items)
                     {
                         var product =
@@ -363,7 +433,7 @@ namespace ShopProject
                             return;
                         }
 
-                        if (item.Quantity > product.StockQuantity)
+                        if (!isCancelled && item.Quantity > product.StockQuantity)
                         {
                             MessageBox.Show(
                                 "Недостаточно товара: " +
@@ -390,6 +460,12 @@ namespace ShopProject
                             MessageBox.Show("Заказ не найден.");
                             return;
                         }
+
+                        if (db.OrderStatuses.Any(st => st.StatusID == order.StatusID && st.StatusName == "Выдан"))
+                        {
+                            MessageBox.Show("Выданный заказ нельзя изменить.");
+                            return;
+                        }
                     }
 
                     order.UserID =
@@ -407,8 +483,7 @@ namespace ShopProject
                     order.DeliveryDate =
                         DateDelivery.SelectedDate.Value.Date;
 
-                    order.PickupCode =
-                        TxtPickupCode.Text.Trim();
+                    order.PickupCode = code;
 
                     db.SaveChanges();
 
@@ -435,6 +510,10 @@ namespace ShopProject
                         };
 
                         db.OrderItems.Add(orderItem);
+
+                        // Stock is reduced once, when an order is marked as issued.
+                        if (isIssued)
+                            db.Products.Find(item.ProductID).StockQuantity -= item.Quantity;
                     }
 
                     db.SaveChanges();
