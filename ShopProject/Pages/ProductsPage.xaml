@@ -127,7 +127,7 @@
                                 <ColumnDefinition Width="100"/>
                             </Grid.ColumnDefinitions>
 
-                            <Image Source="{Binding Photo}"
+                            <Image Source="{Binding DisplayPhoto}"
                                    Width="130"
                                    Height="130"
                                    Stretch="Uniform"/>

@@ -52,7 +52,7 @@ namespace ShopProject.Pages
                         p.ProductID, p.Article, p.ProductName, p.Description,
                         p.Price, p.Discount, p.StockQuantity,
                         p.CategoryName, p.ManufacturerName, p.SupplierName, p.UnitName,
-                        Photo = ResolvePhoto(p.Photo)
+                        DisplayPhoto = ResolvePhoto(p.Photo)
                     }).ToList();
                 }
             }
@@ -66,10 +66,28 @@ namespace ShopProject.Pages
         {
             if (!string.IsNullOrWhiteSpace(photo))
             {
-                string path = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
-                    "Images", System.IO.Path.GetFileName(photo));
-                if (System.IO.File.Exists(path)) return path;
+                string fileName = System.IO.Path.GetFileName(photo.Trim());
+                string extension = System.IO.Path.GetExtension(fileName);
+
+                if (string.Equals(extension, ".jpg", StringComparison.OrdinalIgnoreCase))
+                    fileName = System.IO.Path.GetFileNameWithoutExtension(fileName) + ".JPG";
+
+                string resourcePath = "pack://application:,,,/Images/" + Uri.EscapeDataString(fileName);
+                try
+                {
+                    var resource = Application.GetResourceStream(new Uri(resourcePath, UriKind.Absolute));
+                    if (resource != null)
+                    {
+                        resource.Stream.Dispose();
+                        return resourcePath;
+                    }
+                }
+                catch (System.IO.IOException)
+                {
+                    // Если фотография не найдена, используем заглушку.
+                }
             }
+
             return "pack://application:,,,/Icons/picture.png";
         }
 
