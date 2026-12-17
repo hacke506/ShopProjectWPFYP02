@@ -361,3 +361,8 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Local educational account data (do not commit)
+/Database/Fix_Users_3_Shops.sql
+/Database/*.xlsx
+/Database/*.local.sql
