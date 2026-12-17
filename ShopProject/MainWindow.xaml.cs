@@ -56,6 +56,8 @@ namespace ShopProject
                                       (user.MiddleName ?? "");
 
                     string role = user.Roles.RoleName.Trim();
+                    if (role == "Авторизированный клиент" || role == "Авторизованный клиент")
+                        role = "Клиент";
 
                     OpenShop(role, fullName.Trim(), user.Login, user.UserID);
                 }
