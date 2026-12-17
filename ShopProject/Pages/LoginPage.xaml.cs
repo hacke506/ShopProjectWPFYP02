@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Linq;
+using System.Data.Entity;
 using System.Security.Cryptography;
 using System.Text;
 using System.Windows;
@@ -28,13 +29,15 @@ namespace ShopProject.Pages
 
             try
             {
-                string hash = ComputeSha256(password);
-
                 using (var db = new BicycleShopDBEntities1())
                 {
-                    var user = db.Users.FirstOrDefault(u => u.Login == login && u.Password == hash);
+                    var user = db.Users.AsNoTracking().Include(u => u.Roles)
+                        .FirstOrDefault(u => u.Login.Trim() == login);
 
-                    if (user == null || GuestCheckoutIdentity.IsReservedLogin(login) || user.Roles.RoleName == "Гость")
+                    if (user == null || GuestCheckoutIdentity.IsReservedLogin(login) ||
+                        user.Roles == null || string.IsNullOrWhiteSpace(user.Roles.RoleName) ||
+                        user.Roles.RoleName.Trim() == "Гость" ||
+                        !VerifyPassword(password, user.Password))
                     {
                         MessageBox.Show("Неверный логин или пароль. Проверьте раскладку клавиатуры и повторите ввод.", "Ошибка авторизации", MessageBoxButton.OK, MessageBoxImage.Error);
                         return;
@@ -46,7 +49,8 @@ namespace ShopProject.Pages
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Ошибка подключения к базе данных:\n{ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                MainWindow.CurrentUser = null;
+                MessageBox.Show($"Не удалось выполнить вход. Проверьте подключение к BicycleShopDB:\n{ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -56,20 +60,36 @@ namespace ShopProject.Pages
             NavigationService.Navigate(new MainPage());
         }
 
-        /// <summary>
-        /// Вычисляет SHA-256 хеш строки в верхнем регистре (аналогично HASHBYTES в SQL Server).
-        /// </summary>
-        private string ComputeSha256(string input)
+        private static bool VerifyPassword(string password, string storedPassword)
+        {
+            if (string.IsNullOrEmpty(storedPassword))
+                return false;
+
+            // The imported legacy database can contain plain text or a SHA-256
+            // value written by SQL Server (NVARCHAR/UTF-16LE) or C# (UTF-8).
+            string hash = storedPassword.Trim();
+            bool prefixed = hash.StartsWith("0x", StringComparison.OrdinalIgnoreCase);
+            if (prefixed)
+                hash = hash.Substring(2);
+
+            if (hash.Length == 64 && hash.All(Uri.IsHexDigit))
+            {
+                return string.Equals(hash, ComputeSha256(password, Encoding.UTF8),
+                           StringComparison.OrdinalIgnoreCase) ||
+                       string.Equals(hash, ComputeSha256(password, Encoding.Unicode),
+                           StringComparison.OrdinalIgnoreCase);
+            }
+
+            // Do not interpret invalid prefixed hash data as a plain password.
+            return !prefixed && string.Equals(storedPassword, password, StringComparison.Ordinal);
+        }
+
+        private static string ComputeSha256(string input, Encoding encoding)
         {
             using (SHA256 sha256 = SHA256.Create())
             {
-                byte[] bytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(input));
-                StringBuilder sb = new StringBuilder();
-                foreach (byte b in bytes)
-                {
-                    sb.Append(b.ToString("X2"));
-                }
-                return sb.ToString();
+                byte[] bytes = sha256.ComputeHash(encoding.GetBytes(input));
+                return BitConverter.ToString(bytes).Replace("-", "");
             }
         }
     }

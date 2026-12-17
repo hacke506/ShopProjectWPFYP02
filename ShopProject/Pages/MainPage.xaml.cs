@@ -33,6 +33,7 @@ namespace ShopProject.Pages
             OrdersBtn.Visibility = isAdmin || isManager || isClient ? Visibility.Visible : Visibility.Collapsed;
             OrdersBtn.Content = isClient ? "Мои заказы" : "Заказы";
             AddBtn.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
+            EditBtn.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
             DeleteBtn.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
 
             if (isClient)
@@ -241,16 +242,33 @@ namespace ShopProject.Pages
 
         private void ProductsList_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
-            if (MainWindow.CurrentUser?.RoleID != 1) return;
+            EditSelectedProduct(false);
+        }
 
+        private void EditBtn_Click(object sender, RoutedEventArgs e)
+        {
+            EditSelectedProduct(true);
+        }
+
+        private void EditSelectedProduct(bool showWarning)
+        {
+            if (MainWindow.CurrentUser?.RoleID != 1) return;
             var selected = ProductsList.SelectedItem as Products;
-            if (selected != null)
+            if (selected == null)
             {
-                var win = new ProductEditWindow(selected);
+                if (showWarning) MessageBox.Show("Выберите товар для редактирования.");
+                return;
+            }
+
+            try
+            {
+                var win = new ProductEditWindow(selected) { Owner = Window.GetWindow(this) };
                 if (win.ShowDialog() == true)
-                {
                     LoadProducts();
-                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Не удалось открыть карточку товара: " + ex.Message);
             }
         }
 

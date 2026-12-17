@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Drawing;
+using System.Globalization;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
@@ -78,6 +79,12 @@ namespace ShopProject.Windows
         // Сохранение с валидацией и изменением размера фото до 300x200
         private void SaveBtn_Click(object sender, RoutedEventArgs e)
         {
+            if (MainWindow.CurrentUser?.RoleID != 1)
+            {
+                MessageBox.Show("Редактирование доступно администратору.");
+                return;
+            }
+
             if (string.IsNullOrWhiteSpace(ArticleBox.Text) || string.IsNullOrWhiteSpace(NameBox.Text) ||
                 CategoryBox.SelectedValue == null || ManufacturerBox.SelectedValue == null ||
                 SupplierBox.SelectedValue == null || UnitBox.SelectedValue == null)
@@ -86,7 +93,9 @@ namespace ShopProject.Windows
                 return;
             }
 
-            if (!decimal.TryParse(PriceBox.Text.Replace('.', ','), out decimal price) || price < 0)
+            if (!decimal.TryParse(PriceBox.Text.Trim().Replace(',', '.'),
+                NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign,
+                CultureInfo.InvariantCulture, out decimal price) || price < 0)
             {
                 MessageBox.Show("Цена должна быть числом не меньше 0!", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
@@ -123,6 +132,11 @@ namespace ShopProject.Windows
                     else
                     {
                         item = db.Products.Find(_editingProduct.ProductArticle);
+                        if (item == null)
+                        {
+                            MessageBox.Show("Товар больше не существует.");
+                            return;
+                        }
                     }
 
                     item.ProductName = NameBox.Text.Trim();

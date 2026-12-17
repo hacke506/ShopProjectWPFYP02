@@ -106,6 +106,7 @@
             </WrapPanel>
             <Button x:Name="OrdersBtn" Content="Заказы" Width="110" Height="35" Margin="0,0,10,0" Click="OrdersBtn_Click"/>
             <Button x:Name="AddBtn" Content="Добавить товар" Width="140" Height="35" Style="{StaticResource AccentButton}" Margin="0,0,10,0" Click="AddBtn_Click"/>
+            <Button x:Name="EditBtn" Content="Редактировать товар" Height="35" Margin="0,0,10,0" Click="EditBtn_Click"/>
             <Button x:Name="DeleteBtn" Content="Удалить товар" Width="130" Height="35" Click="DeleteBtn_Click"/>
         </WrapPanel>
     </Grid>
