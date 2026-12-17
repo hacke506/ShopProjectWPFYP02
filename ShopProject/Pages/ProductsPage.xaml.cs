@@ -17,7 +17,7 @@ namespace ShopProject.Pages
         public ProductsPage(string role, CustomerCart cart = null)
         {
             currentRole = role;
-            this.cart = cart;
+            this.cart = role != "Гость" && cart != null && cart.UserID.HasValue ? cart : null;
 
             InitializeComponent();
 
@@ -46,7 +46,7 @@ namespace ShopProject.Pages
             bool isAdmin = currentRole == "Администратор";
             bool canManage = CanManage();
 
-            FilterPanel.Visibility = Visibility.Visible;
+            FilterPanel.Visibility = currentRole == "Гость" ? Visibility.Collapsed : Visibility.Visible;
             ClientPanel.Visibility = cart != null ? Visibility.Visible : Visibility.Collapsed;
             UpdateCartInfo();
 

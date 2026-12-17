@@ -15,7 +15,7 @@ namespace ShopProject.Windows
             InitializeComponent();
 
             currentRole = role;
-            if (role == "Гость" || (role != "Администратор" && role != "Менеджер" && userID.HasValue))
+            if (role != "Гость" && role != "Администратор" && role != "Менеджер" && userID.HasValue)
                 cart = new CustomerCart(userID);
 
             TxtFullName.Text = fullName;
