@@ -31,8 +31,6 @@ namespace ShopProject.Pages
             currentRole = role;
 
             ConfigureInterface();
-
-            LoadProducts();
         }
 
         private void ConfigureInterface()

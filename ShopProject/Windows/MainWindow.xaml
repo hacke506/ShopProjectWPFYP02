@@ -44,7 +44,7 @@
 
             <StackPanel VerticalAlignment="Center">
 
-                <Image Source="/Images/icon.png"
+                <Image Source="/Icons/icon.png"
                        Width="145"
                        Height="145"
                        Stretch="Uniform"/>
