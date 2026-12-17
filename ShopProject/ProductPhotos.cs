@@ -56,6 +56,21 @@ namespace ShopProject
             return null;
         }
 
+        // The bundled sample photos are identified by article, not by database row ID.
+        public static BitmapImage LoadForProduct(string photo, string article)
+        {
+            var custom = Load(photo);
+            if (custom != null) return custom;
+
+            string key = (article ?? "").Trim().ToUpperInvariant();
+            int number;
+            if (key.Length == 5 && key.StartsWith("SM", StringComparison.Ordinal) &&
+                int.TryParse(key.Substring(2), out number) && number >= 1 && number <= 20)
+                return Load(key + ".jpg");
+
+            return null;
+        }
+
         private static BitmapImage ReadFile(string path)
         {
             using (var stream = File.OpenRead(path))

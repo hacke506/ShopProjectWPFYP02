@@ -180,7 +180,7 @@ namespace ShopProject
                         p.Discount,
                         p.StockQuantity,
 
-                        Photo = ProductPhotos.Load(p.Photo),
+                        Photo = ProductPhotos.LoadForProduct(p.Photo, p.Article),
                         HasDiscount = p.Discount > 0m,
                         HasLargeDiscount = p.Discount > 15m,
                         FinalPrice = p.Price * (1m - p.Discount / 100m),

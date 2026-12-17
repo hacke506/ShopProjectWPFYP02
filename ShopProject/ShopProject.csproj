@@ -238,5 +238,27 @@
     <Folder Include="Image\" />
     <Folder Include="Windows\" />
   </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\SM001.jpg" />
+    <Resource Include="Images\SM002.jpg" />
+    <Resource Include="Images\SM003.jpg" />
+    <Resource Include="Images\SM004.jpg" />
+    <Resource Include="Images\SM005.jpg" />
+    <Resource Include="Images\SM006.jpg" />
+    <Resource Include="Images\SM007.jpg" />
+    <Resource Include="Images\SM008.jpg" />
+    <Resource Include="Images\SM009.jpg" />
+    <Resource Include="Images\SM010.jpg" />
+    <Resource Include="Images\SM011.jpg" />
+    <Resource Include="Images\SM012.jpg" />
+    <Resource Include="Images\SM013.jpg" />
+    <Resource Include="Images\SM014.jpg" />
+    <Resource Include="Images\SM015.jpg" />
+    <Resource Include="Images\SM016.jpg" />
+    <Resource Include="Images\SM017.jpg" />
+    <Resource Include="Images\SM018.jpg" />
+    <Resource Include="Images\SM019.jpg" />
+    <Resource Include="Images\SM020.jpg" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

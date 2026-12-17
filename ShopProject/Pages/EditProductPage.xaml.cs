@@ -141,7 +141,7 @@ namespace ShopProject
 
         private void ShowPhoto(string path)
         {
-            ProductImage.Source = ProductPhotos.Load(path);
+            ProductImage.Source = ProductPhotos.LoadForProduct(path, TxtArticle.Text);
         }
 
         private void BtnRemovePhoto_Click(
