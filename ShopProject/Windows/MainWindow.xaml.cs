@@ -44,7 +44,9 @@ namespace ShopProject.Windows
 
         private void BtnGuest_Click(object sender, RoutedEventArgs e)
         {
-            
+            ShopWindow window = new ShopWindow("Гость", "Гость");
+            window.Show();
+            Close();
         }
     }
 }

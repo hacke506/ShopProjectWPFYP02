@@ -12,6 +12,8 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using System.Linq;
+using System.Data.Entity;
 
 namespace ShopProject.Pages
 {
@@ -29,6 +31,8 @@ namespace ShopProject.Pages
             currentRole = role;
 
             ConfigureInterface();
+
+            LoadProducts();
         }
 
         private void ConfigureInterface()
@@ -44,6 +48,38 @@ namespace ShopProject.Pages
                 FilterPanel.Visibility = Visibility.Visible;
                 BtnOrders.Visibility = Visibility.Visible;
                 BtnAddProduct.Visibility = Visibility.Visible;
+            }
+        }
+
+        private void LoadProducts()
+        {
+            try
+            {
+                using (var db = new ToyShopEntities())
+                {
+                    ListProducts.ItemsSource = db.Products
+                        .Select(p => new
+                        {
+                            p.ProductID,
+                            p.Article,
+                            p.ProductName,
+                            p.Description,
+                            p.Price,
+                            p.Discount,
+                            p.StockQuantity,
+                            p.Photo,
+
+                            CategoryName = p.Categories.CategoryName,
+                            ManufacturerName = p.Manufacturers.ManufacturerName,
+                            SupplierName = p.Suppliers.SupplierName,
+                            UnitName = p.Units.UnitName
+                        })
+                        .ToList();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка загрузки товаров: " + ex.Message);
             }
         }
     }
