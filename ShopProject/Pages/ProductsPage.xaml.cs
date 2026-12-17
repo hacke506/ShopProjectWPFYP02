@@ -55,34 +55,54 @@ namespace ShopProject.Pages
             {
                 using (var db = new ToyShopEntities())
                 {
-                    ListProducts.ItemsSource = db.Products
-                        .Select(p => new
-                        {
-                            p.ProductID,
-                            p.Article,
-                            p.ProductName,
-                            p.Description,
-                            p.Price,
-                            p.Discount,
-                            p.StockQuantity,
-                            p.Photo,
-
-                            CategoryName = p.Categories.CategoryName,
-                            ManufacturerName = p.Manufacturers.ManufacturerName,
-                            SupplierName = p.Suppliers.SupplierName,
-                            UnitName = p.Units.UnitName
-
-
-                        })
-                        .ToList();
-
-
-
+                    var rows = db.Products.Select(p => new
+                    {
+                        p.ProductID, p.Article, p.ProductName, p.Description,
+                        p.Price, p.Discount, p.StockQuantity, p.Photo,
+                        CategoryName = p.Categories.CategoryName,
+                        ManufacturerName = p.Manufacturers.ManufacturerName,
+                        SupplierName = p.Suppliers.SupplierName,
+                        UnitName = p.Units.UnitName
+                    }).ToList();
+                    ListProducts.ItemsSource = rows.Select(p => new
+                    {
+                        p.ProductID, p.Article, p.ProductName, p.Description,
+                        p.Price, p.Discount, p.StockQuantity,
+                        p.CategoryName, p.ManufacturerName, p.SupplierName, p.UnitName,
+                        Photo = ResolvePhoto(p.Photo)
+                    }).ToList();
                 }
             }
             catch (Exception ex)
             {
                 MessageBox.Show("Ошибка загрузки товаров: " + ex.Message);
+            }
+        }
+
+        private string ResolvePhoto(string photo)
+        {
+            if (!string.IsNullOrWhiteSpace(photo))
+            {
+                string path = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
+                    "Images", System.IO.Path.GetFileName(photo));
+                if (System.IO.File.Exists(path)) return path;
+            }
+            return "pack://application:,,,/Icons/picture.png";
+        }
+
+        private void ConfigureInterface()
+        {
+            if (currentRole == "Менеджер")
+            {
+                FilterPanel.Visibility = Visibility.Visible;
+                BtnOrders.Visibility = Visibility.Visible;
+            }
+
+            if (currentRole == "Администратор")
+            {
+                FilterPanel.Visibility = Visibility.Visible;
+                BtnOrders.Visibility = Visibility.Visible;
+                BtnAddProduct.Visibility = Visibility.Visible;
             }
         }
     }
