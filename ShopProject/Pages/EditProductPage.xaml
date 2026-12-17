@@ -68,7 +68,7 @@
                             BorderThickness="1">
 
                         <Image x:Name="ImgProduct"
-                               Source="../images/picture.png"
+                               Source="/Images/picture.png"
                                Stretch="Uniform"
                                Margin="10"/>
 
