@@ -208,4 +208,16 @@
     <Folder Include="Images\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <ItemGroup>
+    <Resource Include="Icons\add.png" />
+    <Resource Include="Icons\edit.png" />
+    <Resource Include="Icons\delete.png" />
+    <Resource Include="Icons\search.png" />
+    <Resource Include="Icons\back.png" />
+    <Resource Include="Icons\exit.png" />
+    <Resource Include="Icons\products.png" />
+    <Resource Include="Icons\orders.png" />
+    <Resource Include="Icons\user.png" />
+    <Resource Include="Icons\save.png" />
+  </ItemGroup>
 </Project>
