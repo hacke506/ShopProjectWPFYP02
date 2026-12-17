@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="03cd663d57604d4b8f9fba95552407f9" Name="Diagram1">
+        <EntityTypeShape EntityType="ToyShopModel.Categories" Width="1.5" PointX="0.75" PointY="2.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="ToyShopModel.Cities" Width="1.5" PointX="1.5" PointY="23.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="ToyShopModel.Manufacturers" Width="1.5" PointX="0.75" PointY="5.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="ToyShopModel.OrderItems" Width="1.5" PointX="5.25" PointY="2.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="ToyShopModel.Orders" Width="1.5" PointX="3" PointY="15.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="ToyShopModel.OrderStatuses" Width="1.5" PointX="0.75" PointY="13.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="ToyShopModel.PickupPoints" Width="1.5" PointX="0.75" PointY="15.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="ToyShopModel.Products" Width="1.5" PointX="3" PointY="1" IsExpanded="true" />
+        <EntityTypeShape EntityType="ToyShopModel.Roles" Width="1.5" PointX="1.5" PointY="31" IsExpanded="true" />
+        <EntityTypeShape EntityType="ToyShopModel.Streets" Width="1.5" PointX="1.5" PointY="20.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="ToyShopModel.Suppliers" Width="1.5" PointX="0.75" PointY="7.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="ToyShopModel.sysdiagrams" Width="1.5" PointX="5.75" PointY="5.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="ToyShopModel.Units" Width="1.5" PointX="0.75" PointY="10.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="ToyShopModel.Users" Width="1.5" PointX="0.75" PointY="26.375" IsExpanded="true" />
+        <AssociationConnector Association="ToyShopModel.FK__Products__Catego__619B8048" ManuallyRouted="false" />
+        <AssociationConnector Association="ToyShopModel.FK__Streets__CityID__6A30C649" ManuallyRouted="false" />
+        <AssociationConnector Association="ToyShopModel.FK__Products__Manufa__60A75C0F" ManuallyRouted="false" />
+        <AssociationConnector Association="ToyShopModel.FK__OrderItem__Order__797309D9" ManuallyRouted="false" />
+        <AssociationConnector Association="ToyShopModel.FK__OrderItem__Produ__7A672E12" ManuallyRouted="false" />
+        <AssociationConnector Association="ToyShopModel.FK__Orders__PickupPo__74AE54BC" ManuallyRouted="false" />
+        <AssociationConnector Association="ToyShopModel.FK__Orders__StatusID__75A278F5" ManuallyRouted="false" />
+        <AssociationConnector Association="ToyShopModel.FK__Orders__UserID__73BA3083" ManuallyRouted="false" />
+        <AssociationConnector Association="ToyShopModel.FK__PickupPoi__Stree__6D0D32F4" ManuallyRouted="false" />
+        <AssociationConnector Association="ToyShopModel.FK__Products__Suppli__5FB337D6" ManuallyRouted="false" />
+        <AssociationConnector Association="ToyShopModel.FK__Products__UnitID__5DCAEF64" ManuallyRouted="false" />
+        <AssociationConnector Association="ToyShopModel.FK__Users__RoleID__4E88ABD4" ManuallyRouted="false" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

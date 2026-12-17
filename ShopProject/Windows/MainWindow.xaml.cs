@@ -24,5 +24,27 @@ namespace ShopProject
         {
             InitializeComponent();
         }
+
+        private void BtnLogin_Click(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(TxtLogin.Text) ||
+                string.IsNullOrWhiteSpace(TxtPassword.Password))
+            {
+                MessageBox.Show(
+                    "Введите логин и пароль.",
+                    "Предупреждение",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
+                return;
+            }
+
+            
+        }
+
+        private void BtnGuest_Click(object sender, RoutedEventArgs e)
+        {
+            
+        }
     }
 }
