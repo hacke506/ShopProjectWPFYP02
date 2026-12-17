@@ -46,7 +46,7 @@ namespace ShopProject
         {
             CartGrid.Items.Refresh();
             TxtTotal.Text = "Итого: " + cart.Lines.Sum(i => i.Total).ToString("N2") + " руб.";
-            BtnCheckout.IsEnabled = pickupLoaded && cart.Lines.Count > 0;
+            BtnCheckout.IsEnabled = cart.UserID.HasValue && pickupLoaded && cart.Lines.Count > 0;
         }
 
         private void CartGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -58,7 +58,7 @@ namespace ShopProject
 
         private void BtnBack_Click(object sender, RoutedEventArgs e)
         {
-            NavigationService.Navigate(new ProductsPage(cart.UserID.HasValue ? "Клиент" : "Гость", cart));
+            NavigationService.Navigate(new ProductsPage("Клиент", cart));
         }
 
         private void BtnQuantity_Click(object sender, RoutedEventArgs e)
@@ -115,6 +115,12 @@ namespace ShopProject
 
         private void BtnCheckout_Click(object sender, RoutedEventArgs e)
         {
+            if (!cart.UserID.HasValue)
+            {
+                MessageBox.Show("Для оформления заказа войдите как клиент.");
+                return;
+            }
+
             if (cart.Lines.Count == 0)
             {
                 MessageBox.Show("Добавьте товары в корзину.");
@@ -141,7 +147,7 @@ namespace ShopProject
                 using (var db = new BuildShopDBEntities())
                 using (var transaction = db.Database.BeginTransaction(IsolationLevel.Serializable))
                 {
-                    if (cart.UserID.HasValue && !db.Users.Any(u => u.UserID == cart.UserID.Value && u.Roles.RoleName == "Клиент"))
+                    if (!cart.UserID.HasValue || !db.Users.Any(u => u.UserID == cart.UserID.Value && u.Roles.RoleName == "Клиент"))
                     {
                         MessageBox.Show("Сеанс клиента недействителен. Войдите снова.");
                         return;
@@ -192,7 +198,7 @@ namespace ShopProject
                     pickupCode = CreatePickupCode(db);
                     var order = new Orders
                     {
-                        UserID = cart.UserID ?? GuestCheckoutIdentity.GetOrCreate(db),
+                        UserID = cart.UserID.Value,
                         PickupPointID = pickupID,
                         StatusID = status.StatusID,
                         OrderDate = DateTime.Today,
@@ -231,10 +237,7 @@ namespace ShopProject
             MessageBox.Show("Заказ №" + newOrderID + " оформлен. Код получения: " + pickupCode +
                 "\nСохраните номер заказа и код получения.", "Заказ оформлен",
                 MessageBoxButton.OK, MessageBoxImage.Information);
-            if (cart.UserID.HasValue)
-                NavigationService.Navigate(new OrdersPage("Клиент", cart.UserID));
-            else
-                NavigationService.Navigate(new ProductsPage("Гость", cart));
+            NavigationService.Navigate(new OrdersPage("Клиент", cart.UserID));
         }
 
         private static string CreatePickupCode(BuildShopDBEntities db)

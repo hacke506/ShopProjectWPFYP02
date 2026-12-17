@@ -15,7 +15,7 @@ namespace ShopProject
 
             currentRole = role;
             currentLogin = login;
-            cart = role == "Гость" || (role == "Клиент" && userID.HasValue)
+            cart = role == "Клиент" && userID.HasValue
                 ? new CustomerCart(userID)
                 : null;
 
