@@ -1,0 +1,373 @@
+﻿-- Шаблон: заполняется скриптом Generate_Users_Sql.ps1. Не запускать напрямую.
+-- Восстановление исходных учебных аккаунтов из user_import.xlsx.
+-- Для всех трех магазинов используется один и тот же список из 10 строк,
+-- как на скриншоте пользователя: 3 администратора, 3 менеджера, 4 клиента.
+-- Открыть в SSMS, подключенном к тому же SQL Server, что и приложение.
+-- Перед выполнением рекомендуется создать резервные копии трех БД.
+-- Существующие аккаунты обновляются по почте или однозначному ФИО.
+-- Заказы, товары и другие таблицы не изменяются; несовпавшие старые
+-- аккаунты остаются в базе, чтобы не потерять историю.
+-- Пароли здесь представлены только в виде форматов хеша, которые
+-- проверяют соответствующие текущие версии приложений.
+-- Каждый раздел содержит отдельную транзакцию с автоматическим откатом
+-- при ошибке. Если отсутствует одна из трех БД, ее раздел не выполнится.
+
+USE [BicycleShopDB];
+GO
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+
+BEGIN TRY
+    IF DB_NAME() <> N'BicycleShopDB'
+        THROW 51000, N'Выбрана неверная база данных. Изменения не выполнены.', 1;
+
+    BEGIN TRANSACTION;
+
+    DECLARE @Source TABLE
+    (
+        Login nvarchar(50) NOT NULL PRIMARY KEY,
+        LastName nvarchar(50) NOT NULL,
+        FirstName nvarchar(50) NOT NULL,
+        MiddleName nvarchar(50) NOT NULL,
+        RoleName nvarchar(50) NOT NULL,
+        PasswordValue nvarchar(100) NOT NULL,
+        RoleID int NULL,
+        TargetID int NULL
+    );
+
+    INSERT INTO @Source (Login, LastName, FirstName, MiddleName, RoleName, PasswordValue) VALUES
+    __USER_ROWS_BicycleShopDB__;
+
+    -- Existing role IDs are resolved by name, never assumed to be 1/2/3.
+    UPDATE s
+    SET RoleID = m.RoleID
+    FROM @Source s
+    CROSS APPLY (
+        SELECT MIN(r.RoleID) AS RoleID
+        FROM dbo.Roles r
+        WHERE CASE WHEN LTRIM(RTRIM(r.RoleName)) IN (N'Клиент',N'Авторизированный клиент',N'Авторизованный клиент') THEN N'Клиент' ELSE LTRIM(RTRIM(r.RoleName)) END = s.RoleName
+    ) m;
+
+    IF EXISTS (SELECT 1 FROM @Source WHERE RoleID IS NULL)
+        THROW 51001, N'В базе отсутствует нужная роль. Изменения отменены.', 1;
+
+    IF EXISTS (
+        SELECT s.Login FROM @Source s JOIN dbo.Users u ON u.Login = s.Login
+        GROUP BY s.Login HAVING COUNT(*) > 1
+    )
+        THROW 51002, N'Найдены повторяющиеся логины. Изменения отменены.', 1;
+
+    -- 1. Keep UserID of accounts already present by email.
+    UPDATE s SET TargetID = u.UserID
+    FROM @Source s JOIN dbo.Users u ON u.Login = s.Login;
+
+    -- 2. Match old short logins only by unique full name AND role.
+    UPDATE s SET TargetID = m.TargetID
+    FROM @Source s
+    CROSS APPLY (
+        SELECT MIN(u.UserID) AS TargetID, COUNT(*) AS MatchCount
+        FROM dbo.Users u
+        WHERE u.Login NOT LIKE N'%@%'
+          AND LTRIM(RTRIM(u.LastName)) = s.LastName
+          AND LTRIM(RTRIM(u.FirstName)) = s.FirstName
+          AND LTRIM(RTRIM(ISNULL(u.Patronymic, N''))) = s.MiddleName
+          AND u.RoleID = s.RoleID
+          AND NOT EXISTS (SELECT 1 FROM @Source a WHERE a.TargetID = u.UserID)
+    ) m
+    WHERE s.TargetID IS NULL AND m.MatchCount = 1;
+
+    -- 3. If the person occurs only once in the spreadsheet, also match a
+    -- unique short-login account by full name when the previous role differed.
+    UPDATE s SET TargetID = m.TargetID
+    FROM @Source s
+    CROSS APPLY (
+        SELECT MIN(u.UserID) AS TargetID, COUNT(*) AS MatchCount
+        FROM dbo.Users u
+        WHERE u.Login NOT LIKE N'%@%'
+          AND LTRIM(RTRIM(u.LastName)) = s.LastName
+          AND LTRIM(RTRIM(u.FirstName)) = s.FirstName
+          AND LTRIM(RTRIM(ISNULL(u.Patronymic, N''))) = s.MiddleName
+          AND NOT EXISTS (SELECT 1 FROM @Source a WHERE a.TargetID = u.UserID)
+    ) m
+    WHERE s.TargetID IS NULL AND m.MatchCount = 1
+      AND (SELECT COUNT(*) FROM @Source a
+           WHERE a.LastName = s.LastName AND a.FirstName = s.FirstName
+             AND a.MiddleName = s.MiddleName) = 1;
+
+    IF EXISTS (SELECT TargetID FROM @Source WHERE TargetID IS NOT NULL
+               GROUP BY TargetID HAVING COUNT(*) > 1)
+        THROW 51003, N'Неоднозначное соответствие пользователей. Изменения отменены.', 1;
+
+    -- Update existing records, preserving their IDs and linked orders.
+    UPDATE u
+    SET u.Login = s.Login, u.LastName = s.LastName, u.FirstName = s.FirstName,
+        u.Patronymic = s.MiddleName, u.RoleID = s.RoleID,
+        u.Password = s.PasswordValue
+    FROM dbo.Users u JOIN @Source s ON s.TargetID = u.UserID;
+
+    -- Add only missing entries from the original spreadsheet.
+    INSERT INTO dbo.Users (Login, LastName, FirstName, Patronymic, RoleID, Password)
+    SELECT s.Login, s.LastName, s.FirstName, s.MiddleName, s.RoleID, s.PasswordValue
+    FROM @Source s WHERE s.TargetID IS NULL;
+
+    IF (SELECT COUNT(*) FROM @Source s JOIN dbo.Users u
+        ON u.Login = s.Login AND u.RoleID = s.RoleID) <> 10
+        THROW 51004, N'Проверка 10 исходных пользователей не пройдена. Изменения отменены.', 1;
+
+    COMMIT TRANSACTION;
+
+    -- Only logins and roles are displayed, not passwords or hashes.
+    SELECT DB_NAME() AS [База данных], u.UserID, u.Login AS [Почта],
+           r.RoleName AS [Роль]
+    FROM @Source s JOIN dbo.Users u ON u.Login = s.Login
+         JOIN dbo.Roles r ON u.RoleID = r.RoleID
+    ORDER BY CASE s.RoleName WHEN N'Администратор' THEN 1 WHEN N'Менеджер' THEN 2 ELSE 3 END,
+             u.Login;
+
+    SELECT DB_NAME() AS [База данных], N'10 исходных аккаунтов готовы' AS [Результат];
+END TRY
+BEGIN CATCH
+    IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;
+GO
+
+USE [ToyShop];
+GO
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+
+BEGIN TRY
+    IF DB_NAME() <> N'ToyShop'
+        THROW 51000, N'Выбрана неверная база данных. Изменения не выполнены.', 1;
+
+    BEGIN TRANSACTION;
+
+    DECLARE @Source TABLE
+    (
+        Login nvarchar(50) NOT NULL PRIMARY KEY,
+        LastName nvarchar(50) NOT NULL,
+        FirstName nvarchar(50) NOT NULL,
+        MiddleName nvarchar(50) NOT NULL,
+        RoleName nvarchar(50) NOT NULL,
+        PasswordHash binary(32) NOT NULL, PasswordSalt binary(16) NOT NULL,
+        RoleID int NULL,
+        TargetID int NULL
+    );
+
+    INSERT INTO @Source (Login, LastName, FirstName, MiddleName, RoleName, PasswordHash, PasswordSalt) VALUES
+    __USER_ROWS_ToyShop__;
+
+    -- Existing role IDs are resolved by name, never assumed to be 1/2/3.
+    UPDATE s
+    SET RoleID = m.RoleID
+    FROM @Source s
+    CROSS APPLY (
+        SELECT MIN(r.RoleID) AS RoleID
+        FROM dbo.Roles r
+        WHERE CASE WHEN LTRIM(RTRIM(r.RoleName)) IN (N'Клиент',N'Авторизированный клиент',N'Авторизованный клиент') THEN N'Клиент' ELSE LTRIM(RTRIM(r.RoleName)) END = s.RoleName
+    ) m;
+
+    IF EXISTS (SELECT 1 FROM @Source WHERE RoleID IS NULL)
+        THROW 51001, N'В базе отсутствует нужная роль. Изменения отменены.', 1;
+
+    IF EXISTS (
+        SELECT s.Login FROM @Source s JOIN dbo.Users u ON u.Login = s.Login
+        GROUP BY s.Login HAVING COUNT(*) > 1
+    )
+        THROW 51002, N'Найдены повторяющиеся логины. Изменения отменены.', 1;
+
+    -- 1. Keep UserID of accounts already present by email.
+    UPDATE s SET TargetID = u.UserID
+    FROM @Source s JOIN dbo.Users u ON u.Login = s.Login;
+
+    -- 2. Match old short logins only by unique full name AND role.
+    UPDATE s SET TargetID = m.TargetID
+    FROM @Source s
+    CROSS APPLY (
+        SELECT MIN(u.UserID) AS TargetID, COUNT(*) AS MatchCount
+        FROM dbo.Users u
+        WHERE u.Login NOT LIKE N'%@%'
+          AND LTRIM(RTRIM(u.LastName)) = s.LastName
+          AND LTRIM(RTRIM(u.FirstName)) = s.FirstName
+          AND LTRIM(RTRIM(ISNULL(u.MiddleName, N''))) = s.MiddleName
+          AND u.RoleID = s.RoleID
+          AND NOT EXISTS (SELECT 1 FROM @Source a WHERE a.TargetID = u.UserID)
+    ) m
+    WHERE s.TargetID IS NULL AND m.MatchCount = 1;
+
+    -- 3. If the person occurs only once in the spreadsheet, also match a
+    -- unique short-login account by full name when the previous role differed.
+    UPDATE s SET TargetID = m.TargetID
+    FROM @Source s
+    CROSS APPLY (
+        SELECT MIN(u.UserID) AS TargetID, COUNT(*) AS MatchCount
+        FROM dbo.Users u
+        WHERE u.Login NOT LIKE N'%@%'
+          AND LTRIM(RTRIM(u.LastName)) = s.LastName
+          AND LTRIM(RTRIM(u.FirstName)) = s.FirstName
+          AND LTRIM(RTRIM(ISNULL(u.MiddleName, N''))) = s.MiddleName
+          AND NOT EXISTS (SELECT 1 FROM @Source a WHERE a.TargetID = u.UserID)
+    ) m
+    WHERE s.TargetID IS NULL AND m.MatchCount = 1
+      AND (SELECT COUNT(*) FROM @Source a
+           WHERE a.LastName = s.LastName AND a.FirstName = s.FirstName
+             AND a.MiddleName = s.MiddleName) = 1;
+
+    IF EXISTS (SELECT TargetID FROM @Source WHERE TargetID IS NOT NULL
+               GROUP BY TargetID HAVING COUNT(*) > 1)
+        THROW 51003, N'Неоднозначное соответствие пользователей. Изменения отменены.', 1;
+
+    -- Update existing records, preserving their IDs and linked orders.
+    UPDATE u
+    SET u.Login = s.Login, u.LastName = s.LastName, u.FirstName = s.FirstName,
+        u.MiddleName = s.MiddleName, u.RoleID = s.RoleID,
+        u.PasswordHash = s.PasswordHash, u.PasswordSalt = s.PasswordSalt
+    FROM dbo.Users u JOIN @Source s ON s.TargetID = u.UserID;
+
+    -- Add only missing entries from the original spreadsheet.
+    INSERT INTO dbo.Users (Login, LastName, FirstName, MiddleName, RoleID, PasswordHash, PasswordSalt)
+    SELECT s.Login, s.LastName, s.FirstName, s.MiddleName, s.RoleID, s.PasswordHash, s.PasswordSalt
+    FROM @Source s WHERE s.TargetID IS NULL;
+
+    IF (SELECT COUNT(*) FROM @Source s JOIN dbo.Users u
+        ON u.Login = s.Login AND u.RoleID = s.RoleID) <> 10
+        THROW 51004, N'Проверка 10 исходных пользователей не пройдена. Изменения отменены.', 1;
+
+    COMMIT TRANSACTION;
+
+    -- Only logins and roles are displayed, not passwords or hashes.
+    SELECT DB_NAME() AS [База данных], u.UserID, u.Login AS [Почта],
+           r.RoleName AS [Роль]
+    FROM @Source s JOIN dbo.Users u ON u.Login = s.Login
+         JOIN dbo.Roles r ON u.RoleID = r.RoleID
+    ORDER BY CASE s.RoleName WHEN N'Администратор' THEN 1 WHEN N'Менеджер' THEN 2 ELSE 3 END,
+             u.Login;
+
+    SELECT DB_NAME() AS [База данных], N'10 исходных аккаунтов готовы' AS [Результат];
+END TRY
+BEGIN CATCH
+    IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;
+GO
+
+USE [BuildShopDB];
+GO
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+
+BEGIN TRY
+    IF DB_NAME() <> N'BuildShopDB'
+        THROW 51000, N'Выбрана неверная база данных. Изменения не выполнены.', 1;
+
+    BEGIN TRANSACTION;
+
+    DECLARE @Source TABLE
+    (
+        Login nvarchar(50) NOT NULL PRIMARY KEY,
+        LastName nvarchar(50) NOT NULL,
+        FirstName nvarchar(50) NOT NULL,
+        MiddleName nvarchar(50) NOT NULL,
+        RoleName nvarchar(50) NOT NULL,
+        PasswordHash binary(32) NOT NULL, PasswordSalt binary(16) NOT NULL,
+        RoleID int NULL,
+        TargetID int NULL
+    );
+
+    INSERT INTO @Source (Login, LastName, FirstName, MiddleName, RoleName, PasswordHash, PasswordSalt) VALUES
+    __USER_ROWS_BuildShopDB__;
+
+    -- Existing role IDs are resolved by name, never assumed to be 1/2/3.
+    UPDATE s
+    SET RoleID = m.RoleID
+    FROM @Source s
+    CROSS APPLY (
+        SELECT MIN(r.RoleID) AS RoleID
+        FROM dbo.Roles r
+        WHERE CASE WHEN LTRIM(RTRIM(r.RoleName)) IN (N'Клиент',N'Авторизированный клиент',N'Авторизованный клиент') THEN N'Клиент' ELSE LTRIM(RTRIM(r.RoleName)) END = s.RoleName
+    ) m;
+
+    IF EXISTS (SELECT 1 FROM @Source WHERE RoleID IS NULL)
+        THROW 51001, N'В базе отсутствует нужная роль. Изменения отменены.', 1;
+
+    IF EXISTS (
+        SELECT s.Login FROM @Source s JOIN dbo.Users u ON u.Login = s.Login
+        GROUP BY s.Login HAVING COUNT(*) > 1
+    )
+        THROW 51002, N'Найдены повторяющиеся логины. Изменения отменены.', 1;
+
+    -- 1. Keep UserID of accounts already present by email.
+    UPDATE s SET TargetID = u.UserID
+    FROM @Source s JOIN dbo.Users u ON u.Login = s.Login;
+
+    -- 2. Match old short logins only by unique full name AND role.
+    UPDATE s SET TargetID = m.TargetID
+    FROM @Source s
+    CROSS APPLY (
+        SELECT MIN(u.UserID) AS TargetID, COUNT(*) AS MatchCount
+        FROM dbo.Users u
+        WHERE u.Login NOT LIKE N'%@%'
+          AND LTRIM(RTRIM(u.LastName)) = s.LastName
+          AND LTRIM(RTRIM(u.FirstName)) = s.FirstName
+          AND LTRIM(RTRIM(ISNULL(u.MiddleName, N''))) = s.MiddleName
+          AND u.RoleID = s.RoleID
+          AND NOT EXISTS (SELECT 1 FROM @Source a WHERE a.TargetID = u.UserID)
+    ) m
+    WHERE s.TargetID IS NULL AND m.MatchCount = 1;
+
+    -- 3. If the person occurs only once in the spreadsheet, also match a
+    -- unique short-login account by full name when the previous role differed.
+    UPDATE s SET TargetID = m.TargetID
+    FROM @Source s
+    CROSS APPLY (
+        SELECT MIN(u.UserID) AS TargetID, COUNT(*) AS MatchCount
+        FROM dbo.Users u
+        WHERE u.Login NOT LIKE N'%@%'
+          AND LTRIM(RTRIM(u.LastName)) = s.LastName
+          AND LTRIM(RTRIM(u.FirstName)) = s.FirstName
+          AND LTRIM(RTRIM(ISNULL(u.MiddleName, N''))) = s.MiddleName
+          AND NOT EXISTS (SELECT 1 FROM @Source a WHERE a.TargetID = u.UserID)
+    ) m
+    WHERE s.TargetID IS NULL AND m.MatchCount = 1
+      AND (SELECT COUNT(*) FROM @Source a
+           WHERE a.LastName = s.LastName AND a.FirstName = s.FirstName
+             AND a.MiddleName = s.MiddleName) = 1;
+
+    IF EXISTS (SELECT TargetID FROM @Source WHERE TargetID IS NOT NULL
+               GROUP BY TargetID HAVING COUNT(*) > 1)
+        THROW 51003, N'Неоднозначное соответствие пользователей. Изменения отменены.', 1;
+
+    -- Update existing records, preserving their IDs and linked orders.
+    UPDATE u
+    SET u.Login = s.Login, u.LastName = s.LastName, u.FirstName = s.FirstName,
+        u.MiddleName = s.MiddleName, u.RoleID = s.RoleID,
+        u.PasswordHash = s.PasswordHash, u.PasswordSalt = s.PasswordSalt
+    FROM dbo.Users u JOIN @Source s ON s.TargetID = u.UserID;
+
+    -- Add only missing entries from the original spreadsheet.
+    INSERT INTO dbo.Users (Login, LastName, FirstName, MiddleName, RoleID, PasswordHash, PasswordSalt)
+    SELECT s.Login, s.LastName, s.FirstName, s.MiddleName, s.RoleID, s.PasswordHash, s.PasswordSalt
+    FROM @Source s WHERE s.TargetID IS NULL;
+
+    IF (SELECT COUNT(*) FROM @Source s JOIN dbo.Users u
+        ON u.Login = s.Login AND u.RoleID = s.RoleID) <> 10
+        THROW 51004, N'Проверка 10 исходных пользователей не пройдена. Изменения отменены.', 1;
+
+    COMMIT TRANSACTION;
+
+    -- Only logins and roles are displayed, not passwords or hashes.
+    SELECT DB_NAME() AS [База данных], u.UserID, u.Login AS [Почта],
+           r.RoleName AS [Роль]
+    FROM @Source s JOIN dbo.Users u ON u.Login = s.Login
+         JOIN dbo.Roles r ON u.RoleID = r.RoleID
+    ORDER BY CASE s.RoleName WHEN N'Администратор' THEN 1 WHEN N'Менеджер' THEN 2 ELSE 3 END,
+             u.Login;
+
+    SELECT DB_NAME() AS [База данных], N'10 исходных аккаунтов готовы' AS [Результат];
+END TRY
+BEGIN CATCH
+    IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;
+GO
