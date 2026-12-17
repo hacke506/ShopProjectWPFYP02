@@ -58,8 +58,6 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Фотография товара -->
-
                 <StackPanel Margin="0,0,25,0">
 
                     <Border Height="250"
@@ -79,8 +77,6 @@
                             Margin="0,15,0,0"/>
 
                 </StackPanel>
-
-                <!-- Информация о товаре -->
 
                 <StackPanel Grid.Column="1">
 
@@ -144,4 +140,5 @@
         </StackPanel>
 
     </Grid>
+
 </Page>

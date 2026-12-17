@@ -46,7 +46,8 @@
                     <TextBox x:Name="TxtSearch"
                              Width="250"
                              Height="35"
-                             Margin="0,5,0,0"/>
+                             Margin="0,5,0,0"
+                             TextChanged="TxtSearch_TextChanged"/>
 
                 </StackPanel>
 
@@ -57,7 +58,8 @@
                     <ComboBox x:Name="ComboSupplier"
                               Width="200"
                               Height="35"
-                              Margin="0,5,0,0"/>
+                              Margin="0,5,0,0"
+                              SelectionChanged="ComboSupplier_SelectionChanged"/>
 
                 </StackPanel>
 
@@ -69,7 +71,8 @@
                               Width="220"
                               Height="35"
                               SelectedIndex="0"
-                              Margin="0,5,0,0">
+                              Margin="0,5,0,0"
+                              SelectionChanged="ComboSort_SelectionChanged">
 
                         <ComboBoxItem Content="Без сортировки"/>
                         <ComboBoxItem Content="По возрастанию количества"/>
@@ -81,24 +84,35 @@
 
             </WrapPanel>
 
-            <StackPanel Orientation="Horizontal">
+            <WrapPanel>
 
                 <Button x:Name="BtnAddProduct"
                         Content="Добавить товар"
                         Visibility="Collapsed"
+                        Click="BtnAddProduct_Click"
                         Margin="0,0,10,0"/>
 
-                <Button x:Name="BtnOrders"
-                        Content="Заказы"
-                        Visibility="Collapsed"/>
+                <Button x:Name="BtnEditProduct"
+                        Content="Редактировать товар"
+                        Visibility="Collapsed"
+                        Click="BtnEditProduct_Click"
+                        Margin="0,0,10,0"/>
 
-            </StackPanel>
+                <Button x:Name="BtnDeleteProduct"
+                        Content="Удалить товар"
+                        Visibility="Collapsed"
+                        Click="BtnDeleteProduct_Click"
+                        Margin="0,0,10,0"/>
+
+            </WrapPanel>
 
         </StackPanel>
 
         <ListView x:Name="ListProducts"
                   Grid.Row="2"
                   BorderThickness="0"
+                  SelectedValuePath="ProductID"
+                  MouseDoubleClick="ListProducts_MouseDoubleClick"
                   ScrollViewer.HorizontalScrollBarVisibility="Disabled">
 
             <ListView.ItemContainerStyle>
@@ -127,7 +141,7 @@
                                 <ColumnDefinition Width="100"/>
                             </Grid.ColumnDefinitions>
 
-                            <Image Source="{Binding DisplayPhoto}"
+                            <Image Source="{Binding Photo}"
                                    Width="130"
                                    Height="130"
                                    Stretch="Uniform"/>
@@ -137,7 +151,8 @@
 
                                 <TextBlock Text="{Binding ProductName}"
                                            FontSize="18"
-                                           FontWeight="Bold"/>
+                                           FontWeight="Bold"
+                                           TextWrapping="Wrap"/>
 
                                 <TextBlock Text="{Binding CategoryName,
                                     StringFormat='Категория: {0}'}"/>
@@ -187,7 +202,9 @@
         </ListView>
 
     </Grid>
-    
-    
+
+
+
+
 
 </Page>

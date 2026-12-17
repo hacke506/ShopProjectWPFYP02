@@ -39,8 +39,40 @@ namespace ShopProject.Windows
                 return;
             }
 
-            
+
+            using (var db = new ToyShopEntities())
+            {
+                string login = TxtLogin.Text.Trim();
+
+                var user = db.Users.FirstOrDefault(u => u.Login == login);
+
+                if (user == null)
+                {
+                    MessageBox.Show("Пользователь не найден.");
+                    return;
+                }
+
+                MessageBox.Show("Пользователь найден. Роль: "
+                    + user.Roles.RoleName);
+
+
+                string fullName = user.LastName + " "
+                + user.FirstName + " "
+                + user.MiddleName;
+
+                ShopWindow window = new ShopWindow(
+                    user.Roles.RoleName,
+                    fullName);
+
+                window.Show();
+                Close();
+            }
+
+
         }
+
+
+
 
         private void BtnGuest_Click(object sender, RoutedEventArgs e)
         {

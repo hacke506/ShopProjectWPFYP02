@@ -19,24 +19,17 @@ namespace ShopProject.Pages
     {
         private readonly string currentRole;
 
-        public OrdersPage(string role)
-        {
-            InitializeComponent();
-
-            currentRole = role;
-
-            ConfigureInterface();
-        }
 
         private void ConfigureInterface()
         {
             bool isAdmin = currentRole == "Администратор";
+            bool isManager = currentRole == "Менеджер";
 
             BtnAdd.Visibility = isAdmin
                 ? Visibility.Visible
                 : Visibility.Collapsed;
 
-            BtnEdit.Visibility = isAdmin
+            BtnEdit.Visibility = isAdmin || isManager
                 ? Visibility.Visible
                 : Visibility.Collapsed;
 
@@ -82,5 +75,38 @@ namespace ShopProject.Pages
                 // Удаление заказа из базы данных.
             }
         }
+
+
+        public OrdersPage(string role)
+        {
+            InitializeComponent();
+
+            currentRole = role;
+
+            ConfigureInterface();
+            LoadOrders();
+        }
+
+        private void LoadOrders()
+        {
+            try
+            {
+                using (var db = new ToyShopEntities())
+                {
+                    var orders = db.Orders.ToList();
+
+                    ListOrders.ItemsSource = orders;
+
+                    TxtOrderCount.Text =
+                        "Количество заказов: " + orders.Count;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка загрузки заказов: " + ex.Message);
+            }
+        }
+
+
     }
 }
