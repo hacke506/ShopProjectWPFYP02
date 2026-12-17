@@ -206,16 +206,16 @@
   <ItemGroup>
     <Resource Include="Icons\icon.png" />
     <Resource Include="Icons\picture.png" />
-    <Resource Include="Images\1.JPG" />
-    <Resource Include="Images\10.JPG" />
-    <Resource Include="Images\2.JPG" />
-    <Resource Include="Images\3.JPG" />
-    <Resource Include="Images\4.JPG" />
-    <Resource Include="Images\5.JPG" />
-    <Resource Include="Images\6.JPG" />
-    <Resource Include="Images\7.JPG" />
-    <Resource Include="Images\8.JPG" />
-    <Resource Include="Images\9.JPG" />
+    <Resource Include="images\1.JPG" />
+    <Resource Include="images\10.JPG" />
+    <Resource Include="images\2.JPG" />
+    <Resource Include="images\3.JPG" />
+    <Resource Include="images\4.JPG" />
+    <Resource Include="images\5.JPG" />
+    <Resource Include="images\6.JPG" />
+    <Resource Include="images\7.JPG" />
+    <Resource Include="images\8.JPG" />
+    <Resource Include="images\9.JPG" />
     <Content Include="Model1.Context.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
       <LastGenOutput>Model1.Context.cs</LastGenOutput>
@@ -233,7 +233,36 @@
   <ItemGroup>
     <Resource Include="Icons\icon.png" />
     <Resource Include="Icons\picture.png" />
-    <Content Include="Images\*.JPG"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+    <Content Include="images\1.JPG">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="images\10.JPG">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="images\2.JPG">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="images\3.JPG">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="images\4.JPG">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="images\5.JPG">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="images\6.JPG">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="images\7.JPG">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="images\8.JPG">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="images\9.JPG">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
