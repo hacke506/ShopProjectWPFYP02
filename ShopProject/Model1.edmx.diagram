@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="f32f97252b4c44b3bc70e16c00b92cf5" Name="Diagram1">
+        <EntityTypeShape EntityType="BuildShopDBModel.Categories" Width="1.5" PointX="0.75" PointY="2.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuildShopDBModel.Cities" Width="1.5" PointX="1.5" PointY="22.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuildShopDBModel.Manufacturers" Width="1.5" PointX="0.75" PointY="5.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuildShopDBModel.OrderItems" Width="1.5" PointX="5.25" PointY="2" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuildShopDBModel.Orders" Width="1.5" PointX="3" PointY="15.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuildShopDBModel.OrderStatuses" Width="1.5" PointX="0.75" PointY="13.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuildShopDBModel.PickupPoints" Width="1.5" PointX="0.75" PointY="15.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuildShopDBModel.Products" Width="1.5" PointX="3" PointY="1" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuildShopDBModel.Roles" Width="1.5" PointX="1.5" PointY="30" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuildShopDBModel.Streets" Width="1.5" PointX="1.5" PointY="19.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuildShopDBModel.Suppliers" Width="1.5" PointX="0.75" PointY="7.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuildShopDBModel.sysdiagrams" Width="1.5" PointX="5.75" PointY="5.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuildShopDBModel.Units" Width="1.5" PointX="0.75" PointY="10.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuildShopDBModel.Users" Width="1.5" PointX="0.75" PointY="25.375" IsExpanded="true" />
+        <AssociationConnector Association="BuildShopDBModel.FK_Products_Categories" ManuallyRouted="false" />
+        <AssociationConnector Association="BuildShopDBModel.FK_Streets_Cities" ManuallyRouted="false" />
+        <AssociationConnector Association="BuildShopDBModel.FK_Products_Manufacturers" ManuallyRouted="false" />
+        <AssociationConnector Association="BuildShopDBModel.FK_OrderItems_Orders" ManuallyRouted="false" />
+        <AssociationConnector Association="BuildShopDBModel.FK_OrderItems_Products" ManuallyRouted="false" />
+        <AssociationConnector Association="BuildShopDBModel.FK_Orders_OrderStatuses" ManuallyRouted="false" />
+        <AssociationConnector Association="BuildShopDBModel.FK_Orders_PickupPoints" ManuallyRouted="false" />
+        <AssociationConnector Association="BuildShopDBModel.FK_Orders_Users" ManuallyRouted="false" />
+        <AssociationConnector Association="BuildShopDBModel.FK_PickupPoints_Streets" ManuallyRouted="false" />
+        <AssociationConnector Association="BuildShopDBModel.FK_Products_Suppliers" ManuallyRouted="false" />
+        <AssociationConnector Association="BuildShopDBModel.FK_Products_Units" ManuallyRouted="false" />
+        <AssociationConnector Association="BuildShopDBModel.FK_Users_Roles" ManuallyRouted="false" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>
