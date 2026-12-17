@@ -17,6 +17,11 @@ namespace ShopProject.Windows
 
         private void BackButton_Click(object sender, RoutedEventArgs e)
         {
+            if (MainFrame.Content is MainPage catalog && catalog.HasCartItems &&
+                MessageBox.Show("В корзине остались товары. Выйти без оформления заказа?", "Выход",
+                    MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                return;
+
             if (MainFrame.CanGoBack)
             {
                 MainFrame.GoBack();

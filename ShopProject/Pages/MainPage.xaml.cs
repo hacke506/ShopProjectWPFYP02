@@ -12,6 +12,8 @@ namespace ShopProject.Pages
     public partial class MainPage : Page
     {
         private List<Products> _allProducts = new List<Products>();
+        private CustomerCart cart;
+        internal bool HasCartItems => cart != null && cart.Lines.Count > 0;
 
         public MainPage()
         {
@@ -23,21 +25,21 @@ namespace ShopProject.Pages
         private void SetupRoleAccess()
         {
             var user = MainWindow.CurrentUser;
+            bool isAdmin = user != null && user.RoleID == 1;
+            bool isManager = user != null && user.RoleID == 2;
+            bool isClient = user != null && user.RoleID == 3;
 
-            // Гость (null) или Авторизированный клиент (RoleID == 3)
-            if (user == null || user.RoleID == 3)
-            {
-                FilterPanel.Visibility = Visibility.Collapsed;
-                OrdersBtn.Visibility = Visibility.Collapsed;
-                AddBtn.Visibility = Visibility.Collapsed;
-                DeleteBtn.Visibility = Visibility.Collapsed;
-            }
-            // Менеджер (RoleID == 2)
-            else if (user.RoleID == 2)
-            {
-                AddBtn.Visibility = Visibility.Collapsed;
-                DeleteBtn.Visibility = Visibility.Collapsed;
-            }
+            FilterPanel.Visibility = Visibility.Visible;
+            OrdersBtn.Visibility = isAdmin || isManager || isClient ? Visibility.Visible : Visibility.Collapsed;
+            OrdersBtn.Content = isClient ? "Мои заказы" : "Заказы";
+            AddBtn.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
+            DeleteBtn.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
+
+            if (user == null || isClient)
+                cart = new CustomerCart(user == null ? (int?)null : user.UserID);
+
+            ClientPanel.Visibility = cart != null ? Visibility.Visible : Visibility.Collapsed;
+            UpdateCartInfo();
         }
 
         public void LoadProducts()
@@ -52,6 +54,12 @@ namespace ShopProject.Pages
                         .Include(p => p.Suppliers)
                         .Include(p => p.Units)
                         .ToList();
+
+                    int previousCategory = CategoryBox.SelectedValue is int ? (int)CategoryBox.SelectedValue : 0;
+                    var categories = db.Categories.OrderBy(c => c.CategoryName).ToList();
+                    categories.Insert(0, new Categories { CategoryID = 0, CategoryName = "Все категории" });
+                    CategoryBox.ItemsSource = categories;
+                    CategoryBox.SelectedValue = categories.Any(c => c.CategoryID == previousCategory) ? previousCategory : 0;
                 }
                 UpdateList();
             }
@@ -73,10 +81,17 @@ namespace ShopProject.Pages
             {
                 list = list.Where(p =>
                     p.ProductName.ToLower().Contains(query) ||
+                    p.ProductArticle.ToLower().Contains(query) ||
                     (p.Description != null && p.Description.ToLower().Contains(query)) ||
                     p.Categories.CategoryName.ToLower().Contains(query) ||
                     p.Manufacturers.ManufacturerName.ToLower().Contains(query) ||
                     p.Suppliers.SupplierName.ToLower().Contains(query));
+            }
+
+            if (CategoryBox != null && CategoryBox.SelectedValue is int && (int)CategoryBox.SelectedValue != 0)
+            {
+                int categoryID = (int)CategoryBox.SelectedValue;
+                list = list.Where(p => p.CategoryID == categoryID);
             }
 
             // 2. Фильтр по скидке
@@ -109,8 +124,80 @@ namespace ShopProject.Pages
 
         private void FilterChanged(object sender, EventArgs e) => UpdateList();
 
+        private void UpdateCartInfo()
+        {
+            if (cart != null)
+                TxtCartInfo.Text = "В корзине: " + cart.Lines.Sum(i => (long)i.Quantity);
+        }
+
+        private void BtnAddToCart_Click(object sender, RoutedEventArgs e)
+        {
+            if (cart == null) return;
+            var selected = ProductsList.SelectedItem as Products;
+            if (selected == null)
+            {
+                MessageBox.Show("Выберите товар.");
+                return;
+            }
+
+            int quantity;
+            if (!int.TryParse(TxtCartQuantity.Text, out quantity) || quantity <= 0)
+            {
+                MessageBox.Show("Введите положительное количество.");
+                return;
+            }
+
+            string id = selected.ProductArticle;
+            try
+            {
+                using (var db = new BicycleShopDBEntities1())
+                {
+                    var p = db.Products.Find(id);
+                    if (p == null)
+                    {
+                        MessageBox.Show("Товар больше недоступен.");
+                        LoadProducts();
+                        return;
+                    }
+
+                    var line = cart.Lines.FirstOrDefault(i => i.ProductID == id);
+                    long requested = (line == null ? 0L : line.Quantity) + quantity;
+                    if (requested > p.StockQuantity)
+                    {
+                        MessageBox.Show("Недостаточно товара на складе.");
+                        return;
+                    }
+
+                    if (line == null)
+                    {
+                        line = new CartLine { ProductID = id, Article = p.ProductArticle, ProductName = p.ProductName };
+                        cart.Lines.Add(line);
+                    }
+                    line.Quantity = (int)requested;
+                    line.UnitPrice = p.Price;
+                    line.Discount = p.Discount;
+                    UpdateCartInfo();
+                    TxtCartQuantity.Text = "1";
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка добавления товара: " + ex.Message);
+            }
+        }
+
+        private void BtnCart_Click(object sender, RoutedEventArgs e)
+        {
+            if (cart == null) return;
+            var window = new CartWindow(cart) { Owner = Window.GetWindow(this) };
+            window.ShowDialog();
+            UpdateCartInfo();
+            LoadProducts();
+        }
+
         private void DeleteBtn_Click(object sender, RoutedEventArgs e)
         {
+            if (MainWindow.CurrentUser?.RoleID != 1) return;
             var selected = ProductsList.SelectedItem as Products;
             if (selected == null)
             {
@@ -144,6 +231,7 @@ namespace ShopProject.Pages
 
         private void AddBtn_Click(object sender, RoutedEventArgs e)
         {
+            if (MainWindow.CurrentUser?.RoleID != 1) return;
             var win = new ProductEditWindow(null);
             if (win.ShowDialog() == true)
             {
@@ -168,7 +256,8 @@ namespace ShopProject.Pages
 
         private void OrdersBtn_Click(object sender, RoutedEventArgs e)
         {
-            NavigationService.Navigate(new OrdersPage());
+            if (MainWindow.CurrentUser != null)
+                NavigationService.Navigate(new OrdersPage());
         }
     }
 }

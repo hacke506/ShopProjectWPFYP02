@@ -34,7 +34,7 @@ namespace ShopProject.Pages
                 {
                     var user = db.Users.FirstOrDefault(u => u.Login == login && u.Password == hash);
 
-                    if (user == null)
+                    if (user == null || GuestCheckoutIdentity.IsReservedLogin(login) || user.Roles.RoleName == "Гость")
                     {
                         MessageBox.Show("Неверный логин или пароль. Проверьте раскладку клавиатуры и повторите ввод.", "Ошибка авторизации", MessageBoxButton.OK, MessageBoxImage.Error);
                         return;

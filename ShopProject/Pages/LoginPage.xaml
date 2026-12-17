@@ -4,23 +4,23 @@
       Title="Авторизация" Background="#F5F5F5">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
     <Grid Margin="20">
-        <Border Width="360" Background="White" BorderBrush="#DCDCDC" BorderThickness="1" Padding="30"
+        <Border Width="360" Background="White" BorderBrush="#DCDCDC" BorderThickness="1" Padding="28,22"
                 VerticalAlignment="Center" HorizontalAlignment="Center">
             <StackPanel>
                 <Image Source="/Icons/icon.ico"
-                       Width="128" Height="88"
+                       Width="120" Height="100"
                        Stretch="Uniform" HorizontalAlignment="Center"
-                       Margin="0,0,0,15"/>
+                       Margin="0,0,0,12"/>
                 <TextBlock Text="Авторизация" FontSize="26" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,20"/>
 
-                <TextBlock Text="Логин:" Margin="0,0,0,5"/>
-                <TextBox x:Name="LoginBox" Height="34" VerticalContentAlignment="Center" Padding="6,0" Margin="0,0,0,15"/>
+                <TextBlock Text="Логин" Margin="0,0,0,5"/>
+                <TextBox x:Name="LoginBox" Height="36" VerticalContentAlignment="Center" Padding="6,0" Margin="0,0,0,15"/>
 
-                <TextBlock Text="Пароль:" Margin="0,0,0,5"/>
+                <TextBlock Text="Пароль" Margin="0,0,0,5"/>
                 <PasswordBox x:Name="PasswordBox" Height="34" VerticalContentAlignment="Center" Padding="6,0" Margin="0,0,0,20"/>
 
-                <Button Content="Войти" Height="38" Style="{StaticResource AccentButton}" IsDefault="True" Margin="0,0,0,10" Click="LoginButton_Click"/>
-                <Button Content="Войти как гость" Height="36" Background="White" BorderBrush="#6A5ACD" BorderThickness="1" Click="GuestButton_Click"/>
+                <Button Content="Войти" Height="40" Style="{StaticResource AccentButton}" IsDefault="True" Margin="0,0,0,10" Click="LoginButton_Click"/>
+                <Button Content="Войти как гость" Height="40" Background="White" BorderBrush="#6A5ACD" BorderThickness="1" Click="GuestButton_Click"/>
             </StackPanel>
         </Border>
     </Grid>

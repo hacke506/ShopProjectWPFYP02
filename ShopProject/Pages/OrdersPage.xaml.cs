@@ -1,4 +1,5 @@
-﻿using System.Data.Entity;
+﻿using System;
+using System.Data.Entity;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -16,23 +17,38 @@ namespace ShopProject.Pages
             {
                 AdminOrderPanel.Visibility = Visibility.Collapsed;
             }
+            if (MainWindow.CurrentUser?.RoleID == 3) Title = "Мои заказы";
             LoadOrders();
         }
 
         private void LoadOrders()
         {
-            using (var db = new BicycleShopDBEntities1())
+            var user = MainWindow.CurrentUser;
+            if (user == null) return;
+            try
             {
-                OrdersList.ItemsSource = db.Orders
-                    .Include(o => o.OrderStatuses)
-                    .Include(o => o.PickupPoints)
-                    .Include(o => o.OrderItems)
-                    .ToList();
+                using (var db = new BicycleShopDBEntities1())
+                {
+                    var query = db.Orders.Include(o => o.OrderStatuses)
+                        .Include(o => o.PickupPoints).Include(o => o.OrderItems);
+                    if (user.RoleID != 1 && user.RoleID != 2)
+                    {
+                        int id = user.UserID;
+                        query = query.Where(o => o.UserID == id);
+                    }
+
+                    OrdersList.ItemsSource = query.OrderByDescending(o => o.OrderDate).ToList();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка загрузки заказов: " + ex.Message);
             }
         }
 
         private void AddOrderBtn_Click(object sender, RoutedEventArgs e)
         {
+            if (MainWindow.CurrentUser?.RoleID != 1) return;
             var win = new OrderEditWindow(null);
             if (win.ShowDialog() == true) LoadOrders();
         }
@@ -50,6 +66,7 @@ namespace ShopProject.Pages
 
         private void DeleteOrderBtn_Click(object sender, RoutedEventArgs e)
         {
+            if (MainWindow.CurrentUser?.RoleID != 1) return;
             if (!(OrdersList.SelectedItem is Orders selected))
             {
                 MessageBox.Show("Выберите заказ для удаления.", "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
