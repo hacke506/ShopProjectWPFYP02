@@ -13,11 +13,11 @@ namespace ShopProject.Pages
         public OrdersPage()
         {
             InitializeComponent();
-            if (MainWindow.CurrentUser?.RoleID != 1)
+            if (!MainWindow.IsAdministrator)
             {
                 AdminOrderPanel.Visibility = Visibility.Collapsed;
             }
-            if (MainWindow.CurrentUser?.RoleID == 3) Title = "Мои заказы";
+            if (MainWindow.IsClient) Title = "Мои заказы";
             LoadOrders();
         }
 
@@ -31,7 +31,7 @@ namespace ShopProject.Pages
                 {
                     var query = db.Orders.Include(o => o.OrderStatuses)
                         .Include(o => o.PickupPoints).Include(o => o.OrderItems);
-                    if (user.RoleID != 1 && user.RoleID != 2)
+                    if (!MainWindow.IsAdministrator && !MainWindow.IsManager)
                     {
                         int id = user.UserID;
                         query = query.Where(o => o.UserID == id);
@@ -48,14 +48,14 @@ namespace ShopProject.Pages
 
         private void AddOrderBtn_Click(object sender, RoutedEventArgs e)
         {
-            if (MainWindow.CurrentUser?.RoleID != 1) return;
+            if (!MainWindow.IsAdministrator) return;
             var win = new OrderEditWindow(null);
             if (win.ShowDialog() == true) LoadOrders();
         }
 
         private void OrdersList_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
-            if (MainWindow.CurrentUser?.RoleID != 1) return;
+            if (!MainWindow.IsAdministrator) return;
 
             if (OrdersList.SelectedItem is Orders selected)
             {
@@ -66,7 +66,7 @@ namespace ShopProject.Pages
 
         private void DeleteOrderBtn_Click(object sender, RoutedEventArgs e)
         {
-            if (MainWindow.CurrentUser?.RoleID != 1) return;
+            if (!MainWindow.IsAdministrator) return;
             if (!(OrdersList.SelectedItem is Orders selected))
             {
                 MessageBox.Show("Выберите заказ для удаления.", "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);

@@ -25,9 +25,9 @@ namespace ShopProject.Pages
         private void SetupRoleAccess()
         {
             var user = MainWindow.CurrentUser;
-            bool isAdmin = user != null && user.RoleID == 1;
-            bool isManager = user != null && user.RoleID == 2;
-            bool isClient = user != null && user.RoleID == 3;
+            bool isAdmin = MainWindow.IsAdministrator;
+            bool isManager = MainWindow.IsManager;
+            bool isClient = MainWindow.IsClient;
 
             FilterPanel.Visibility = user == null ? Visibility.Collapsed : Visibility.Visible;
             OrdersBtn.Visibility = isAdmin || isManager || isClient ? Visibility.Visible : Visibility.Collapsed;
@@ -198,7 +198,7 @@ namespace ShopProject.Pages
 
         private void DeleteBtn_Click(object sender, RoutedEventArgs e)
         {
-            if (MainWindow.CurrentUser?.RoleID != 1) return;
+            if (!MainWindow.IsAdministrator) return;
             var selected = ProductsList.SelectedItem as Products;
             if (selected == null)
             {
@@ -232,7 +232,7 @@ namespace ShopProject.Pages
 
         private void AddBtn_Click(object sender, RoutedEventArgs e)
         {
-            if (MainWindow.CurrentUser?.RoleID != 1) return;
+            if (!MainWindow.IsAdministrator) return;
             var win = new ProductEditWindow(null);
             if (win.ShowDialog() == true)
             {
@@ -252,7 +252,7 @@ namespace ShopProject.Pages
 
         private void EditSelectedProduct(bool showWarning)
         {
-            if (MainWindow.CurrentUser?.RoleID != 1) return;
+            if (!MainWindow.IsAdministrator) return;
             var selected = ProductsList.SelectedItem as Products;
             if (selected == null)
             {

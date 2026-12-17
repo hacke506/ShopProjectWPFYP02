@@ -9,6 +9,21 @@ namespace ShopProject.Windows
         // Текущий авторизованный пользователь (null, если вошел Гость)
         public static Users CurrentUser { get; set; }
 
+        public static string CurrentRole
+        {
+            get
+            {
+                string role = CurrentUser?.Roles?.RoleName?.Trim();
+                if (role == "Авторизированный клиент" || role == "Авторизованный клиент")
+                    return "Клиент";
+                return role ?? "Гость";
+            }
+        }
+
+        public static bool IsAdministrator => CurrentRole == "Администратор";
+        public static bool IsManager => CurrentRole == "Менеджер";
+        public static bool IsClient => CurrentRole == "Клиент";
+
         public MainWindow()
         {
             InitializeComponent();

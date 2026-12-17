@@ -36,7 +36,7 @@ namespace ShopProject.Pages
 
                     if (user == null || GuestCheckoutIdentity.IsReservedLogin(login) ||
                         user.Roles == null || string.IsNullOrWhiteSpace(user.Roles.RoleName) ||
-                        user.Roles.RoleName.Trim() == "Гость" ||
+                        !IsSupportedRole(user.Roles.RoleName) ||
                         !VerifyPassword(password, user.Password))
                     {
                         MessageBox.Show("Неверный логин или пароль. Проверьте раскладку клавиатуры и повторите ввод.", "Ошибка авторизации", MessageBoxButton.OK, MessageBoxImage.Error);
@@ -58,6 +58,13 @@ namespace ShopProject.Pages
         {
             MainWindow.CurrentUser = null;
             NavigationService.Navigate(new MainPage());
+        }
+
+        private static bool IsSupportedRole(string role)
+        {
+            role = role?.Trim();
+            return role == "Администратор" || role == "Менеджер" || role == "Клиент" ||
+                   role == "Авторизированный клиент" || role == "Авторизованный клиент";
         }
 
         private static bool VerifyPassword(string password, string storedPassword)

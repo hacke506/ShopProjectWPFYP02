@@ -79,7 +79,7 @@ namespace ShopProject.Windows
         // Сохранение с валидацией и изменением размера фото до 300x200
         private void SaveBtn_Click(object sender, RoutedEventArgs e)
         {
-            if (MainWindow.CurrentUser?.RoleID != 1)
+            if (!MainWindow.IsAdministrator)
             {
                 MessageBox.Show("Редактирование доступно администратору.");
                 return;

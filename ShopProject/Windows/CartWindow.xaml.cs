@@ -147,7 +147,10 @@ namespace ShopProject.Windows
                 using (var transaction = db.Database.BeginTransaction(IsolationLevel.Serializable))
                 {
                     if (!cart.UserID.HasValue || !db.Users.Any(u =>
-                        u.UserID == cart.UserID.Value && u.RoleID == 3))
+                        u.UserID == cart.UserID.Value &&
+                        (u.Roles.RoleName.Trim() == "Клиент" ||
+                         u.Roles.RoleName.Trim() == "Авторизированный клиент" ||
+                         u.Roles.RoleName.Trim() == "Авторизованный клиент")))
                     {
                         MessageBox.Show("Сеанс клиента недействителен. Войдите снова.");
                         return;
