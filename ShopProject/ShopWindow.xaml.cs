@@ -15,8 +15,8 @@ namespace ShopProject
 
             currentRole = role;
             currentLogin = login;
-            cart = role == "Клиент" && userID.HasValue
-                ? new CustomerCart(userID.Value)
+            cart = role == "Гость" || (role == "Клиент" && userID.HasValue)
+                ? new CustomerCart(userID)
                 : null;
 
             TxtRole.Text = role;
@@ -33,9 +33,9 @@ namespace ShopProject
 
             BtnProfile.Visibility = string.IsNullOrEmpty(currentLogin) ? Visibility.Collapsed : Visibility.Visible;
             BtnCart.Visibility = cart != null ? Visibility.Visible : Visibility.Collapsed;
-            BtnOrders.Content = cart != null ? "Мои заказы" : "Заказы";
+            BtnOrders.Content = currentRole == "Клиент" ? "Мои заказы" : "Заказы";
             BtnExit.Content = currentRole == "Гость" ? "Войти" : "Выйти";
-            BtnOrders.Visibility = isAdmin || isManager || cart != null
+            BtnOrders.Visibility = isAdmin || isManager || (cart != null && cart.UserID.HasValue)
                 ? Visibility.Visible
                 : Visibility.Collapsed;
         }
@@ -53,7 +53,7 @@ namespace ShopProject
         private void BtnOrders_Click(object sender, RoutedEventArgs e)
         {
             if (currentRole != "Администратор" &&
-                currentRole != "Менеджер" && cart == null)
+                currentRole != "Менеджер" && (cart == null || !cart.UserID.HasValue))
                 return;
 
             MainFrame.Navigate(new OrdersPage(currentRole, cart == null ? (int?)null : cart.UserID));

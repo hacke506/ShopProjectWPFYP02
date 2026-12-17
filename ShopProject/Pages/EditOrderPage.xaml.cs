@@ -87,7 +87,8 @@ namespace ShopProject
             using (var db = new BuildShopDBEntities())
             {
                 ComboUser.ItemsSource = db.Users
-                    .Where(u => u.Roles.RoleName == "Клиент")
+                    .Where(u => u.Roles.RoleName == "Клиент" ||
+                        (u.Roles.RoleName == "Гость" && u.Login == GuestCheckoutIdentity.ReservedLogin))
                     .OrderBy(u => u.LastName)
                     .Select(u => new
                     {
@@ -412,7 +413,8 @@ namespace ShopProject
 
                     int customerID = (int)ComboUser.SelectedValue;
                     if (!db.Users.Any(u => u.UserID == customerID &&
-                        u.Roles.RoleName == "Клиент"))
+                        (u.Roles.RoleName == "Клиент" ||
+                         (u.Roles.RoleName == "Гость" && u.Login == GuestCheckoutIdentity.ReservedLogin))))
                     {
                         MessageBox.Show("Выбранный покупатель недоступен.");
                         return;

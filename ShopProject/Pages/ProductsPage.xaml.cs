@@ -14,7 +14,7 @@ namespace ShopProject
         public ProductsPage(string role, CustomerCart cart = null)
         {
             currentRole = role;
-            this.cart = role == "Клиент" ? cart : null;
+            this.cart = role == "Клиент" || role == "Гость" ? cart : null;
 
             InitializeComponent();
 

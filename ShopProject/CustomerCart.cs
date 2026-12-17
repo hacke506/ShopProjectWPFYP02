@@ -2,14 +2,14 @@ using System.Collections.ObjectModel;
 
 namespace ShopProject
 {
-    // One cart per authenticated customer session.
+    // One cart per customer or guest session.
     public sealed class CustomerCart
     {
-        public int UserID { get; private set; }
+        public int? UserID { get; private set; }
 
         public ObservableCollection<CartLine> Lines { get; private set; }
 
-        public CustomerCart(int userID)
+        public CustomerCart(int? userID)
         {
             UserID = userID;
             Lines = new ObservableCollection<CartLine>();

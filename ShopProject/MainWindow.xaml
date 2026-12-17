@@ -41,27 +41,19 @@
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center">
                     <StackPanel>
-                        <Viewbox Width="100" Height="100" HorizontalAlignment="Center"
+                        <Viewbox Width="120" Height="100" HorizontalAlignment="Center"
                                  Margin="0,0,0,12">
                             <Canvas Width="96" Height="96">
-                                <Ellipse Width="96" Height="96" Fill="#FFF1D7"/>
-
-                                <!-- Домик -->
-                                <Path Data="M 19,42 L 48,17 L 77,42 L 77,79 L 19,79 Z"
-                                      Fill="White" Stroke="#263238" StrokeThickness="2.8"
+                                <!-- Контур дома и инструменты, без подложки и заливки. -->
+                                <Path Data="M 10,43 L 48,10 L 86,43 M 19,36 L 19,82 L 77,82 L 77,36"
+                                      Stroke="#171717" StrokeThickness="4"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                       StrokeLineJoin="Round"/>
-                                <Path Data="M 10,43 L 48,11 L 86,43 L 79,48 L 48,22 L 17,48 Z"
-                                      Fill="#F9A825" Stroke="#263238" StrokeThickness="2.8"
+                                <Path Data="M 27,43 L 47,43 L 47,51 L 40,51 L 40,73 L 34,73 L 34,51 L 27,51 Z"
+                                      Stroke="#171717" StrokeThickness="3"
                                       StrokeLineJoin="Round"/>
-
-                                <!-- Молоток -->
-                                <Path Data="M 27,43 L 48,43 L 48,51 L 40,51 L 40,72 L 34,72 L 34,51 L 27,51 Z"
-                                      Fill="#F9A825" Stroke="#263238" StrokeThickness="2.2"
-                                      StrokeLineJoin="Round"/>
-
-                                <!-- Гаечный ключ -->
-                                <Path Data="M 56,40 L 56,47 L 61,50 L 66,47 L 66,40 C 74,44 72,55 65,57 L 65,70 Q 65,74 61,74 Q 57,74 57,70 L 57,57 C 50,55 48,44 56,40 Z"
-                                      Fill="#CFD8DC" Stroke="#263238" StrokeThickness="2.2"
+                                <Path Data="M 55,40 L 55,47 L 61,50 L 67,47 L 67,40 C 75,45 73,56 65,58 L 65,71 Q 65,76 61,76 Q 57,76 57,71 L 57,58 C 49,56 47,45 55,40 Z"
+                                      Stroke="#171717" StrokeThickness="3"
                                       StrokeLineJoin="Round"/>
                             </Canvas>
                         </Viewbox>

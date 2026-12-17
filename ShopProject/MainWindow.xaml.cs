@@ -33,7 +33,7 @@ namespace ShopProject
                         .Include(u => u.Roles)
                         .FirstOrDefault(u => u.Login == login);
 
-                    if (user == null)
+                    if (user == null || GuestCheckoutIdentity.IsReservedLogin(login) || user.Roles.RoleName == "Гость")
                     {
                         MessageBox.Show("Неверный логин или пароль.");
                         return;

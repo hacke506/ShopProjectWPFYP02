@@ -58,7 +58,7 @@ namespace ShopProject
 
         private void BtnBack_Click(object sender, RoutedEventArgs e)
         {
-            NavigationService.Navigate(new ProductsPage("Клиент", cart));
+            NavigationService.Navigate(new ProductsPage(cart.UserID.HasValue ? "Клиент" : "Гость", cart));
         }
 
         private void BtnQuantity_Click(object sender, RoutedEventArgs e)
@@ -141,9 +141,9 @@ namespace ShopProject
                 using (var db = new BuildShopDBEntities())
                 using (var transaction = db.Database.BeginTransaction(IsolationLevel.Serializable))
                 {
-                    if (!db.Users.Any(u => u.UserID == cart.UserID && u.Roles.RoleName == "Клиент"))
+                    if (cart.UserID.HasValue && !db.Users.Any(u => u.UserID == cart.UserID.Value && u.Roles.RoleName == "Клиент"))
                     {
-                        MessageBox.Show("Войдите как клиент, чтобы оформить заказ.");
+                        MessageBox.Show("Сеанс клиента недействителен. Войдите снова.");
                         return;
                     }
 
@@ -153,7 +153,7 @@ namespace ShopProject
                         return;
                     }
 
-                    var status = db.OrderStatuses.FirstOrDefault(st => st.StatusName == "Новый");
+                    var status = db.OrderStatuses.FirstOrDefault(st => st.StatusName.Trim() == "Новый");
                     if (status == null)
                     {
                         MessageBox.Show("В базе отсутствует статус «Новый».");
@@ -192,7 +192,7 @@ namespace ShopProject
                     pickupCode = CreatePickupCode(db);
                     var order = new Orders
                     {
-                        UserID = cart.UserID,
+                        UserID = cart.UserID ?? GuestCheckoutIdentity.GetOrCreate(db),
                         PickupPointID = pickupID,
                         StatusID = status.StatusID,
                         OrderDate = DateTime.Today,
@@ -228,8 +228,13 @@ namespace ShopProject
 
             cart.Lines.Clear();
             UpdateTotal();
-            MessageBox.Show("Заказ №" + newOrderID + " оформлен. Код получения: " + pickupCode);
-            NavigationService.Navigate(new OrdersPage("Клиент", cart.UserID));
+            MessageBox.Show("Заказ №" + newOrderID + " оформлен. Код получения: " + pickupCode +
+                "\nСохраните номер заказа и код получения.", "Заказ оформлен",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            if (cart.UserID.HasValue)
+                NavigationService.Navigate(new OrdersPage("Клиент", cart.UserID));
+            else
+                NavigationService.Navigate(new ProductsPage("Гость", cart));
         }
 
         private static string CreatePickupCode(BuildShopDBEntities db)
